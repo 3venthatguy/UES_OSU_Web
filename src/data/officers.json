@@ -21,7 +21,7 @@
     {
       "id": "peter-chen",
       "name": "Peter Chen",
-      "title": "Vice President",
+      "title": "VP of Membership",
       "year": "'28",
       "majors": [
         "Economics"
@@ -36,7 +36,7 @@
     {
       "id": "adam-niktash",
       "name": "Adam Niktash",
-      "title": "Treasurer",
+      "title": "VP of Finance",
       "year": "27",
       "majors": [
         "Business Administration"
@@ -51,7 +51,7 @@
     {
       "id": "henry-gillies",
       "name": "Henry Gillies",
-      "title": "Secretary",
+      "title": "VP of Management",
       "year": "'29",
       "majors": [
         "Economics"
@@ -64,9 +64,24 @@
       "committee": "Executive Board"
     },
     {
+      "id": "evan-menges",
+      "name": "Evan Menges",
+      "title": "VP of Project Development",
+      "year": "'27'",
+      "majors": [
+        "Electrical Engineering", "Economics"
+      ],
+      "minors": ["Nuclear Engineering"],
+      "bio": "In UES, I manage the org website and the UES Committee Board which designes and manages major workshops and events. I'm a 4th year undergraduate at Ohio State pursuing a double major in Electrical Engineering and Economics with a Minor in Nuclear Engineering. I am motivated to work in the nuclear infrastructure industry to use my experience in power systems, AI, and economics to support a renewable energy economy.",
+      "email": "",
+      "linkedin": "https://www.linkedin.com/in/evan-menges/",
+      "instagram": "",
+      "committee": "Executive Board"
+    },
+    {
       "id": "kayla-wonsick",
       "name": "Kayla Wonsick",
-      "title": "Director of Outreach & Engagement",
+      "title": "VP of Outreach",
       "year": "'29'",
       "majors": [
         "Economics", "Psychology"
@@ -81,7 +96,7 @@
     {
       "id": "emiliy-max",
       "name": "Emiliy Max",
-      "title": "Director of Marketing",
+      "title": "VP of Marketing",
       "year": "'27",
       "majors": [
         "Business"
@@ -90,21 +105,6 @@
       "bio": "I am Emily Max, a third year business major studying economics and business analytics in the Fisher College of Business at Ohio State.",
       "email": "",
       "linkedin": "https://www.linkedin.com/in/emily-max1/",
-      "instagram": "",
-      "committee": "Executive Board"
-    },
-    {
-      "id": "evan-menges",
-      "name": "Evan Menges",
-      "title": "Director of Project Management",
-      "year": "'27'",
-      "majors": [
-        "Electrical Engineering", "Economics"
-      ],
-      "minors": ["Nuclear Engineering"],
-      "bio": "Fourth year undergraduate at Ohio State pursuing a double major in Electrical Engineering and Economics with a Minor in Nuclear Engineering. I am motivated to work in the nuclear infrastructure industry to use my experience in power systems, AI, and economics to support a renewable energy economy.",
-      "email": "",
-      "linkedin": "https://www.linkedin.com/in/evan-menges/",
       "instagram": "",
       "committee": "Executive Board"
     }

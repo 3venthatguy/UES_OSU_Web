@@ -117,7 +117,13 @@ The hero previously carried an economic overlay whose numbers were invented (`"+
 - **Vintages can differ, so every rate label carries its own year.** Everything is 2025 except North America's inflation, whose latest WDI print is 2024. Don't quietly relabel it.
 - Values are **pre-formatted strings** (`"$33.1T"`, `"2.1%"`), the same way `events.json` stores `displayDate`. This keeps rounding and scaling out of the component, so there is no way for rendering to quietly change a published number.
 
-**To refresh:** `https://api.worldbank.org/v2/country/NAC;LCN;SSF;MEA;ECS;SAS;EAS;WLD/indicator/<SERIES>?format=json&date=2022:2026` returns all eight entities in one call. Regenerate with a script rather than editing by hand, take the newest non-null year per region, and update `meta.vintage` in the same commit. For `economies[]`, authoritative country-to-region membership is `https://api.worldbank.org/v2/country?format=json` — each country carries a `region.id`. **Re-check the blurbs too**: they make comparative claims ("the fastest-growing region", "the highest inflation of any region") that a data refresh can silently falsify.
+**To refresh:** run `npm run refresh:data` ([scripts/refreshEconomicData.ts](../scripts/refreshEconomicData.ts)). It pulls the six series plus the world aggregate, takes the newest non-null year **per region per series** (North America's CPI lags the others by a year, which is why each rate label carries its own year), recomputes GDP share, rebuilds `economies[]` from country-level GDP, and updates `meta.vintage`. Pass `--check` to detect drift without writing.
+
+The script rewrites **only** `indicators`, `economies` and `meta.vintage`. `id`, `name`, `blurb` and `pin` are copied through untouched, and it refuses to write if any `pin` moved. Regenerating against unchanged upstream data produces a byte-identical file, so a non-empty `git diff` always means the figures genuinely moved.
+
+`.github/workflows/refresh-economic-data.yml` runs this weekly (Mondays 06:17 UTC) and opens a PR when the figures change — it never pushes to `main`. **Read the blurb check in the job summary before merging**: blurbs quote figures and make comparative claims ("the fastest-growing region", "the highest inflation of any region") that a refresh can silently falsify, and the script flags them but never rewrites prose.
+
+Country display names are mapped to card-friendly forms (`DISPLAY_NAMES` in the script) — WDI publishes "Korea, Rep." and "Egypt, Arab Rep.", which read as jargon on a card. Add to that map when a newly-ranked country arrives with a formal name.
 
 ### `pin` — do not hand-edit
 
@@ -137,4 +143,4 @@ When adding/editing an entry in any of these files:
 2. Check whether the component that consumes it has a **hardcoded filter/category/icon-lookup list** that also needs updating (committees, event categories, FAQ categories, icon-name maps for pillars/sponsors) — this is the single most common way new content becomes invisible or unreachable in the UI. Cross-reference [COMPONENTS.md](./COMPONENTS.md) for the specific gotcha per component.
 3. Run `npm run dev` and visually verify — there is no automated test coverage that would catch a content mismatch.
 4. Remember JSON edits require a rebuild to reach production; they are not live-editable post-deploy.
-5. `economicRegions.json` is the exception to "just edit the copy" — see its section above before touching either the figures or the `pin` vectors.
+5. `economicRegions.json` is the exception to "just edit the copy" — see its section above before touching either the figures or the `pin` vectors. Its `indicators` and `economies` are **generated**; edit them via `npm run refresh:data`, not by hand.

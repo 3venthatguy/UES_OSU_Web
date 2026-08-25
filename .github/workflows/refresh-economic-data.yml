@@ -1,0 +1,91 @@
+name: Refresh economic data
+
+# Pulls the latest World Bank WDI figures into src/data/economicRegions.json and
+# opens a PR when they have moved. Deliberately does NOT push to main: the region
+# blurbs make comparative claims ("the fastest-growing region") that a refresh
+# can silently falsify, so a human reads the diff before it ships. Merging the PR
+# is what triggers deploy.yml.
+
+on:
+  schedule:
+    # Mondays, 06:17 UTC. Off the hour on purpose — scheduled jobs queued at :00
+    # wait behind the rest of GitHub doing the same thing.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+# deploy.yml stays at `contents: read`; only this workflow can write.
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Writes the file and prints the blurb-staleness report. Exits non-zero if
+      # the API is unreachable, leaving the committed data untouched.
+      - name: Refresh figures from the World Bank API
+        id: refresh
+        run: |
+          npm run refresh:data 2>&1 | tee refresh.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet src/data/economicRegions.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No figure changes this week." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Figure changes"
+              echo '```diff'
+              git diff --unified=1 src/data/economicRegions.json
+              echo '```'
+              echo "## Refresh log"
+              echo '```'
+              cat refresh.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The log is a build artifact, not content — keep it out of the commit.
+      - name: Discard the log
+        run: rm -f refresh.log
+
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: data/wdi-refresh
+          base: main
+          commit-message: "data: refresh economic regions from World Bank WDI"
+          title: "Refresh economic region figures from World Bank WDI"
+          body: |
+            Automated weekly pull from the World Bank World Development Indicators API.
+
+            Only `indicators`, `economies` and `meta.vintage` are regenerated —
+            `pin`, `blurb`, `id` and `name` are copied through untouched, and the
+            script refuses to write if any pin vector moved.
+
+            **Before merging, read the blurb check in the
+            [job summary](../../actions/runs/${{ github.run_id }}).** The blurbs
+            quote figures and make comparative claims that this refresh can
+            falsify; they are never edited automatically.
+
+            Merging deploys to GitHub Pages via `deploy.yml`.
+          # Only ever commit the data file. The refresh log is written into the
+          # workspace and deleted above, but pinning the path means a stray file
+          # can never ride along into a content commit.
+          add-paths: src/data/economicRegions.json
+          delete-branch: true

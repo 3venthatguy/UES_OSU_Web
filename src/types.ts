@@ -165,10 +165,15 @@ export interface RegionEconomy {
  * A clickable macro-region on the hero Earth.
  *
  * Every figure is stored **pre-formatted as a string** ("$35.0T", "1.9%"), the
- * same way events.json stores `displayDate`. The numbers come from a single IMF
- * release and are never recomputed here, so there is nothing for the component
- * to round, scale or localise — and no way for it to quietly change a published
- * value. An empty `indicators` array renders as "no data reported".
+ * same way events.json stores `displayDate`. The numbers come from a single
+ * World Bank WDI release and are never recomputed here, so there is nothing for
+ * the component to round, scale or localise — and no way for it to quietly
+ * change a published value. An empty `indicators` array renders as "no data
+ * reported".
+ *
+ * `indicators` and `economies` are generated — run `npm run refresh:data`
+ * rather than editing them by hand. `blurb` and `pin` are authored and the
+ * generator never touches them.
  */
 export interface EconomicRegion {
   id: string;
