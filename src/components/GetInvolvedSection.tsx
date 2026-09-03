@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { Sparkles, Send, CheckCircle2, ChevronDown, ChevronUp, Search, HelpCircle, Mail, User, ShieldCheck } from 'lucide-react';
 import faqsData from '../data/faqs.json';
 import { Reveal, RevealItem } from './Reveal';
+import { BTN_ACCENT, BTN_MD, BTN_NEUTRAL, BTN_SM, CARD, INPUT, INPUT_SM, PILL } from '../lib/styles';
 
 export const GetInvolvedSection: React.FC = () => {
   // Application Form State
@@ -48,12 +49,12 @@ export const GetInvolvedSection: React.FC = () => {
   };
 
   return (
-    <section id="get-involved" className="py-20 bg-[#FDF8F1] border-t border-[#B03A40]/10">
+    <section id="get-involved" className="py-20 bg-[#FDF8F1] border-t-2 border-[#1C1817]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Section Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#B03A40]/20 text-[10px] font-bold text-[#F07B41] uppercase tracking-widest shadow-xs">
+          <span className={`${PILL} tracking-widest bg-white text-[#F07B41]`}>
             <Sparkles className="w-3.5 h-3.5 text-[#B03A40]" /> Join The Community
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#2D0A0C] tracking-tight">
@@ -68,7 +69,7 @@ export const GetInvolvedSection: React.FC = () => {
         <Reveal stagger className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           {/* Left Info Panel - Bento Card */}
-          <RevealItem className="lg:col-span-5 bg-white/80 border border-[#B03A40]/20 rounded-3xl p-8 space-y-6 shadow-xs">
+          <RevealItem className={`lg:col-span-5 ${CARD} p-8 space-y-6`}>
             <div className="space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#F07B41]">
                 Why Join UES?
@@ -93,14 +94,14 @@ export const GetInvolvedSection: React.FC = () => {
               </li>
             </ul>
 
-            <div className="pt-4 border-t border-[#B03A40]/10 bg-[#FDF8F1] p-4 rounded-2xl border border-[#B03A40]/10 text-xs text-[#605753] space-y-1">
+            <div className="bg-[#FDF8F1] p-4 rounded-xl border-2 border-[#1C1817] text-xs text-[#605753] space-y-1">
               <div className="font-bold text-[#2D0A0C]">Zero Membership Fees</div>
               <p>General society membership is 100% free for all university students.</p>
             </div>
           </RevealItem>
 
           {/* Right Application Form - Bento Card */}
-          <RevealItem className="lg:col-span-7 bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 sm:p-8 shadow-xs">
+          <RevealItem className={`lg:col-span-7 ${CARD} p-6 sm:p-8`}>
             {!submitted ? (
               <form onSubmit={handleAppSubmit} className="space-y-6">
                 <div className="space-y-1">
@@ -123,7 +124,7 @@ export const GetInvolvedSection: React.FC = () => {
                       placeholder="e.g. Alex Rivera"
                       value={appForm.fullName}
                       onChange={(e) => setAppForm({ ...appForm, fullName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#B03A40]/20 text-xs text-[#2D0A0C] focus:outline-none focus:border-[#B03A40]"
+                      className={`${INPUT} ${INPUT_SM}`}
                     />
                   </div>
 
@@ -137,7 +138,7 @@ export const GetInvolvedSection: React.FC = () => {
                       placeholder="a.rivera@university.edu"
                       value={appForm.email}
                       onChange={(e) => setAppForm({ ...appForm, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#B03A40]/20 text-xs text-[#2D0A0C] focus:outline-none focus:border-[#B03A40]"
+                      className={`${INPUT} ${INPUT_SM}`}
                     />
                   </div>
                 </div>
@@ -153,7 +154,7 @@ export const GetInvolvedSection: React.FC = () => {
                       placeholder="e.g. Economics & Applied Math"
                       value={appForm.major}
                       onChange={(e) => setAppForm({ ...appForm, major: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#B03A40]/20 text-xs text-[#2D0A0C] focus:outline-none focus:border-[#B03A40]"
+                      className={`${INPUT} ${INPUT_SM}`}
                     />
                   </div>
 
@@ -164,7 +165,7 @@ export const GetInvolvedSection: React.FC = () => {
                     <select
                       value={appForm.gradYear}
                       onChange={(e) => setAppForm({ ...appForm, gradYear: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#B03A40]/20 text-xs text-[#2D0A0C] focus:outline-none focus:border-[#B03A40]"
+                      className={`${INPUT} ${INPUT_SM}`}
                     >
                       <option value="2026">2026</option>
                       <option value="2027">2027</option>
@@ -181,7 +182,7 @@ export const GetInvolvedSection: React.FC = () => {
                   <select
                     value={appForm.committee}
                     onChange={(e) => setAppForm({ ...appForm, committee: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#B03A40]/20 text-xs text-[#2D0A0C] focus:outline-none focus:border-[#B03A40]"
+                    className={`${INPUT} ${INPUT_SM}`}
                   >
                     <option value="Academic Affairs">Academic Affairs (Tutoring & Workshops)</option>
                     <option value="Case Comp Operations">Case Competition Operations</option>
@@ -200,7 +201,7 @@ export const GetInvolvedSection: React.FC = () => {
                     placeholder="Tell us what you hope to gain or contribute to UES..."
                     value={appForm.statement}
                     onChange={(e) => setAppForm({ ...appForm, statement: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#B03A40]/20 text-xs text-[#2D0A0C] focus:outline-none focus:border-[#B03A40]"
+                    className={`${INPUT} ${INPUT_SM}`}
                   />
                 </div>
 
@@ -210,14 +211,14 @@ export const GetInvolvedSection: React.FC = () => {
                     required
                     checked={appForm.agreed}
                     onChange={(e) => setAppForm({ ...appForm, agreed: e.target.checked })}
-                    className="rounded border-[#B03A40]/20 text-[#B03A40] focus:ring-[#B03A40]"
+                    className="rounded-sm border-2 border-[#1C1817] text-[#B03A40] focus:ring-[#1C1817]"
                   />
                   <span>I agree to receive UES event announcements and newsletter updates.</span>
                 </label>
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-2xl text-xs font-bold text-white bg-[#F07B41] hover:bg-[#E06C38] shadow-md shadow-[#F07B41]/20 transition-all flex items-center justify-center gap-2"
+                  className={`${BTN_ACCENT} w-full px-5 py-3.5 text-xs`}
                 >
                   <Send className="w-4 h-4" />
                   <span>Submit Membership Application</span>
@@ -225,7 +226,7 @@ export const GetInvolvedSection: React.FC = () => {
               </form>
             ) : (
               <div className="text-center py-12 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
+                <div className="w-16 h-16 rounded-full border-2 border-[#1C1817] bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
                 <h3 className="text-2xl font-black text-[#2D0A0C]">Application Received!</h3>
@@ -234,7 +235,7 @@ export const GetInvolvedSection: React.FC = () => {
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="px-6 py-2 rounded-full text-xs font-bold text-[#2D0A0C] bg-[#FDF8F1] border border-[#B03A40]/20"
+                  className={`${BTN_NEUTRAL} ${BTN_SM}`}
                 >
                   Submit Another Application
                 </button>
@@ -259,10 +260,10 @@ export const GetInvolvedSection: React.FC = () => {
                 <button
                   key={cat}
                   onClick={() => setSelectedFaqCat(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  className={`px-3.5 py-1.5 rounded-full border-2 border-[#1C1817] text-xs font-bold transition-colors ${
                     selectedFaqCat === cat
-                      ? 'bg-[#B03A40] text-white shadow-xs'
-                      : 'bg-white text-[#524B47] border border-[#B03A40]/20 hover:border-[#B03A40]'
+                      ? 'bg-[#B03A40] text-white'
+                      : 'bg-white text-[#524B47] hover:bg-[#FDF8F1]'
                   }`}
                 >
                   {cat}
@@ -279,7 +280,7 @@ export const GetInvolvedSection: React.FC = () => {
               return (
                 <RevealItem
                   key={faq.id}
-                  className="bg-white/80 border border-[#B03A40]/20 rounded-2xl overflow-hidden shadow-xs transition-colors"
+                  className={`${CARD} overflow-hidden`}
                 >
                   <button
                     onClick={() => setActiveFaq(isOpen ? null : faq.id)}
@@ -293,7 +294,7 @@ export const GetInvolvedSection: React.FC = () => {
                   </button>
 
                   {isOpen && (
-                    <div className="px-6 pb-5 pt-1 text-xs sm:text-sm text-[#524B47] leading-relaxed border-t border-[#B03A40]/10">
+                    <div className="px-6 pb-5 pt-1 text-xs sm:text-sm text-[#524B47] leading-relaxed border-t-2 border-[#1C1817]">
                       {faq.a}
                     </div>
                   )}

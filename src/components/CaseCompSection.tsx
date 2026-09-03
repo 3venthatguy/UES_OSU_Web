@@ -3,6 +3,7 @@ import { Trophy, Clock, Award, FileText, Download, Calendar, Users, Building, La
 import caseCompData from '../data/caseComp.json';
 import { RegistrationModal } from './RegistrationModal';
 import { Reveal, RevealItem } from './Reveal';
+import { BTN_LG, BTN_PRIMARY, CARD, CARD_FRAME, PILL } from '../lib/styles';
 
 export const CaseCompSection: React.FC = () => {
   const [isRegModalOpen, setIsRegModalOpen] = useState(false);
@@ -45,12 +46,12 @@ export const CaseCompSection: React.FC = () => {
   };
 
   return (
-    <section id="case-comp" className="py-20 bg-white/50 border-t border-[#B03A40]/10">
+    <section id="case-comp" className="py-20 bg-white/50 border-t-2 border-[#1C1817]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Section Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#B03A40]/20 text-[10px] font-bold text-[#B03A40] uppercase tracking-widest shadow-xs">
+          <span className={`${PILL} tracking-widest bg-white text-[#B03A40]`}>
             <Trophy className="w-3.5 h-3.5 text-[#F07B41]" /> Flagship Event
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#2D0A0C] tracking-tight">
@@ -62,7 +63,7 @@ export const CaseCompSection: React.FC = () => {
         </Reveal>
 
         {/* Live Countdown Banner - Bento Styled */}
-        <Reveal className="bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
+        <Reveal className={`${CARD} p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6`}>
           <div className="space-y-1 text-center md:text-left">
             <div className="flex items-center justify-center md:justify-start gap-2 text-[10px] font-bold uppercase tracking-widest text-[#F07B41]">
               <Clock className="w-4 h-4 text-[#F07B41]" /> Registration Deadline Countdown
@@ -80,7 +81,7 @@ export const CaseCompSection: React.FC = () => {
               { label: 'Mins', val: timeLeft.minutes },
               { label: 'Secs', val: timeLeft.seconds }
             ].map((unit, idx) => (
-              <div key={idx} className="bg-[#FDF8F1] border border-[#B03A40]/20 rounded-2xl px-3.5 py-2.5 text-center min-w-[64px]">
+              <div key={idx} className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl px-3.5 py-2.5 text-center min-w-[64px]">
                 <div className="text-2xl font-black text-[#B03A40] leading-none">
                   {String(unit.val).padStart(2, '0')}
                 </div>
@@ -93,7 +94,7 @@ export const CaseCompSection: React.FC = () => {
 
           <button
             onClick={() => setIsRegModalOpen(true)}
-            className="px-7 py-3.5 rounded-full text-xs font-bold text-white bg-[#B03A40] hover:bg-[#8e202b] shadow-md shadow-[#B03A40]/20 transition-all whitespace-nowrap"
+            className={`${BTN_PRIMARY} px-7 py-3.5 text-xs whitespace-nowrap`}
           >
             Register Team Now
           </button>
@@ -117,10 +118,10 @@ export const CaseCompSection: React.FC = () => {
             {caseCompData.prizes.map((prize, idx) => (
               <RevealItem
                 key={idx}
-                className={`rounded-3xl p-6 border transition-[border-color,box-shadow] duration-300 flex flex-col justify-between ${
+                className={`${CARD_FRAME} p-6 flex flex-col justify-between ${
                   idx === 0
-                    ? 'bg-gradient-to-b from-[#B03A40] to-[#842329] text-white border-[#B03A40] shadow-xl scale-102'
-                    : 'bg-white/80 border-[#B03A40]/20 text-[#2D0A0C] hover:border-[#B03A40]'
+                    ? 'bg-gradient-to-b from-[#B03A40] to-[#842329] text-white'
+                    : 'bg-white text-[#2D0A0C]'
                 }`}
               >
                 <div className="space-y-3">
@@ -155,9 +156,9 @@ export const CaseCompSection: React.FC = () => {
             {caseCompData.tracks.map((track) => (
               <RevealItem
                 key={track.id}
-                className="bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 space-y-3 hover:border-[#B03A40] transition-colors shadow-xs"
+                className={`${CARD} p-6 space-y-3`}
               >
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FDF8F1] border border-[#B03A40]/20 text-[10px] font-bold text-[#B03A40] uppercase tracking-wider">
+                <span className={`${PILL} bg-[#FDF8F1] text-[#B03A40]`}>
                   {track.id}
                 </span>
                 <h4 className="text-base font-bold text-[#2D0A0C]">
@@ -172,7 +173,7 @@ export const CaseCompSection: React.FC = () => {
         </div>
 
         {/* Timeline Sequence - Bento Styled */}
-        <Reveal className="bg-white/80 border border-[#B03A40]/20 rounded-3xl p-8 space-y-8 shadow-xs">
+        <Reveal className={`${CARD} p-8 space-y-8`}>
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-bold text-[#2D0A0C] flex items-center gap-2">
               <Calendar className="w-5 h-5 text-[#B03A40]" /> Competition Schedule & Milestones
@@ -182,7 +183,7 @@ export const CaseCompSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative">
             {caseCompData.timeline.map((step, idx) => (
-              <div key={idx} className="bg-[#FDF8F1] border border-[#B03A40]/10 rounded-2xl p-4 space-y-2 relative">
+              <div key={idx} className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl p-4 space-y-2 relative">
                 <div className="text-xs font-black text-[#B03A40]">
                   {step.date}
                 </div>
@@ -198,7 +199,7 @@ export const CaseCompSection: React.FC = () => {
         </Reveal>
 
         {/* Sponsors Banner */}
-        <Reveal className="pt-6 border-t border-[#B03A40]/10 space-y-4">
+        <Reveal className="pt-6 border-t-2 border-[#1C1817] space-y-4">
           <div className="text-center">
             <span className="text-[10px] font-bold text-[#F07B41] uppercase tracking-widest">
               Proudly Sponsored & Judged By Industry Leaders
@@ -208,7 +209,7 @@ export const CaseCompSection: React.FC = () => {
             {caseCompData.sponsors.map((s, idx) => (
               <div
                 key={idx}
-                className="bg-white/80 border border-[#B03A40]/20 rounded-2xl p-4 flex items-center justify-center gap-3 text-xs font-bold text-[#2D0A0C]"
+                className={`${CARD} p-4 flex items-center justify-center gap-3 text-xs font-bold text-[#2D0A0C]`}
               >
                 {sponsorIcons[s.logo]}
                 <span>{s.name}</span>

@@ -1,12 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { BookOpen, Trophy, TrendingUp, FileText, Mail, Linkedin, Instagram, ArrowUpRight, CheckCircle2, Award, Users, X } from 'lucide-react';
+import { BookOpen, Trophy, TrendingUp, FileText, Mail, Linkedin, Instagram, Award, Users, X } from 'lucide-react';
 import generalData from '../data/general.json';
 import officersData from '../data/officers.json';
 import { getProfilePhoto, getInitials } from '../lib/profilePhotos';
 import { useScrollLock } from '../lib/useScrollLock';
 import { Reveal, RevealItem } from './Reveal';
 import { Officer } from '../types';
+import { BTN_BASE, BTN_ICON, BTN_NEUTRAL, BTN_SM, CARD, CARD_MOTION, FOCUS, MODAL, PILL } from '../lib/styles';
+
+/** Role colours cycle through the brand accents so a row of cards is not monotone. */
+const ROLE_COLORS = ['text-[#B03A40]', 'text-[#F07B41]', 'text-[#842329]'];
 
 /**
  * Officer headshot, resolved from the officer's id (see lib/profilePhotos.ts).
@@ -28,7 +32,7 @@ const OfficerAvatar: React.FC<{
       className={`${className} shrink-0 overflow-hidden bg-[#FDF8F1] flex items-center justify-center`}
     >
       {photo ? (
-        <img src={photo} alt={officer.name} className="w-full h-full object-cover" />
+        <img src={photo} alt={officer.name} className="w-full h-full object-cover object-top" />
       ) : (
         <span aria-hidden="true" className="font-black text-[#B03A40]">
           {getInitials(officer.name)}
@@ -79,12 +83,12 @@ export const AboutSection: React.FC = () => {
   };
 
   return (
-    <section id="about" className="py-20 bg-[#FDF8F1] border-t border-[#B03A40]/10">
+    <section id="about" className="py-20 bg-[#FDF8F1] border-t-2 border-[#1C1817]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Mission & Vision Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-white/80 border border-[#B03A40]/20 text-[10px] font-bold text-[#B03A40] uppercase tracking-widest shadow-xs">
+          <span className={`${PILL} tracking-widest bg-white text-[#B03A40]`}>
             About The Society
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#2D0A0C] tracking-tight">
@@ -96,7 +100,7 @@ export const AboutSection: React.FC = () => {
         </Reveal>
 
         {/* Vision Statement Callout Banner - Bento Styled */}
-        <Reveal className="bg-gradient-to-r from-[#B03A40] to-[#842329] rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden border border-[#B03A40]">
+        <Reveal className="bg-gradient-to-r from-[#B03A40] to-[#842329] rounded-2xl p-8 sm:p-12 text-white relative overflow-hidden border-2 border-[#1C1817] shadow-[4px_4px_0_0_#1C1817]">
           <div className="relative z-10 max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[10px] font-bold tracking-widest uppercase text-[#FFD3B5]">
               <Award className="w-4 h-4 text-[#F07B41]" /> Strategic Vision
@@ -130,11 +134,11 @@ export const AboutSection: React.FC = () => {
               return (
                 <RevealItem
                   key={pillar.id}
-                  className={`${spanClass} bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 sm:p-8 shadow-xs hover:shadow-md hover:border-[#B03A40] transition-[box-shadow,border-color] duration-300 flex flex-col justify-between space-y-6`}
+                  className={`${spanClass} ${CARD} p-6 sm:p-8 flex flex-col justify-between space-y-6`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-[#FDF8F1] border border-[#B03A40]/20 flex items-center justify-center shadow-xs">
+                      <div className="w-12 h-12 rounded-2xl bg-[#FDF8F1] border-2 border-[#1C1817] flex items-center justify-center">
                         {pillarIcons[pillar.icon]}
                       </div>
                       <span className="text-[10px] uppercase font-bold text-[#F07B41] tracking-widest">Pillar 0{idx + 1}</span>
@@ -155,9 +159,9 @@ export const AboutSection: React.FC = () => {
         </div>
 
         {/* History Timeline - Bento Container */}
-        <Reveal className="bg-white/80 border border-[#B03A40]/20 rounded-3xl p-8 sm:p-10 space-y-6 shadow-xs">
+        <Reveal className={`${CARD} p-8 sm:p-10 space-y-6`}>
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#FDF8F1] border border-[#B03A40]/20 text-[#B03A40]">
+            <div className="p-2.5 rounded-2xl bg-[#FDF8F1] border-2 border-[#1C1817] text-[#B03A40]">
               <Users className="w-5 h-5" />
             </div>
             <div>
@@ -166,9 +170,9 @@ export const AboutSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-6 border-t border-[#B03A40]/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-6 border-t-2 border-[#1C1817]">
             {generalData.history.map((hist, i) => (
-              <div key={i} className="bg-[#FDF8F1] border border-[#B03A40]/10 rounded-2xl p-4 space-y-2">
+              <div key={i} className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl p-4 space-y-2">
                 <span className="text-2xl font-black text-[#B03A40]">
                   {hist.year}
                 </span>
@@ -195,13 +199,14 @@ export const AboutSection: React.FC = () => {
             drift, so this grid reveals as one block instead of per-card.
           */}
           <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {officersData.members.map((officer) => (
+            {officersData.members.map((officer, idx) => (
               <motion.div
                 key={officer.id}
                 layoutId={`officer-card-${officer.id}`}
                 role="button"
                 tabIndex={0}
                 aria-haspopup="dialog"
+                aria-label={`${officer.name}, ${officer.title}`}
                 onClick={(e) => openOfficer(officer as Officer, e.currentTarget as HTMLElement)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -213,51 +218,21 @@ export const AboutSection: React.FC = () => {
                 whileHover={reduceMotion ? undefined : { y: -6, scale: 1.02 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }}
-                className="group bg-white/80 border border-[#B03A40]/20 rounded-3xl p-5 shadow-xs hover:shadow-lg hover:shadow-[#B03A40]/15 hover:border-[#B03A40] transition-[box-shadow,border-color] duration-300 cursor-pointer flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B03A40]"
+                className={`group ${CARD_MOTION} ${FOCUS} p-4 cursor-pointer flex flex-col gap-3`}
               >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <OfficerAvatar
-                        officer={officer as Officer}
-                        layoutId={`officer-photo-${officer.id}`}
-                        className="w-16 h-16 rounded-2xl border border-[#B03A40]/20 group-hover:scale-105 transition-transform"
-                      />
-                      <div className="min-w-0">
-                        <h4 className="text-base font-bold text-[#2D0A0C] group-hover:text-[#B03A40] transition-colors">
-                          {officer.name}
-                        </h4>
-                        <p className="text-xs font-semibold text-[#B03A40]">
-                          {officer.title}
-                        </p>
-                        {officer.majors.length > 0 && (
-                          <span className="text-[11px] text-[#605753]">
-                            {officer.majors.join(', ')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                <h4 className="text-lg font-bold text-[#2D0A0C] text-center group-hover:text-[#B03A40] transition-colors">
+                  {officer.name}
+                </h4>
 
-                    {officer.year && (
-                      <span className="shrink-0 text-[10px] uppercase font-bold text-[#F07B41] tracking-widest">
-                        {officer.year}
-                      </span>
-                    )}
-                  </div>
+                <OfficerAvatar
+                  officer={officer as Officer}
+                  layoutId={`officer-photo-${officer.id}`}
+                  className="w-full aspect-[4/5] rounded-xl border-2 border-[#1C1817] text-3xl"
+                />
 
-                  <p className="text-xs text-[#524B47] line-clamp-2 leading-relaxed">
-                    {officer.bio}
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-[#B03A40]/10 flex items-center justify-between text-xs font-medium text-[#B03A40]">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FDF8F1] border border-[#B03A40]/20 text-[10px] font-bold text-[#524B47]">
-                    {officer.committee}
-                  </span>
-                  <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform font-bold">
-                    Profile <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
+                <p className={`text-xs font-semibold text-right ${ROLE_COLORS[idx % ROLE_COLORS.length]}`}>
+                  {officer.title}
+                </p>
               </motion.div>
             ))}
           </Reveal>
@@ -285,13 +260,13 @@ export const AboutSection: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 32 }}
               data-lenis-prevent
-              className="relative bg-[#FFFDF9] border border-[#B03A40]/20 rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl space-y-6"
+              className={`relative ${MODAL} p-6 sm:p-8 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-6`}
             >
               <button
                 ref={closeButtonRef}
                 onClick={closeOfficer}
                 aria-label="Close officer profile"
-                className="absolute top-4 right-4 p-2 rounded-full text-[#524B47] hover:bg-[#FDF8F1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B03A40]"
+                className={`absolute top-4 right-4 ${BTN_ICON}`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -300,10 +275,10 @@ export const AboutSection: React.FC = () => {
                 <OfficerAvatar
                   officer={activeOfficer}
                   layoutId={`officer-photo-${activeOfficer.id}`}
-                  className="w-20 h-20 rounded-2xl border-2 border-[#B03A40] text-lg"
+                  className="w-20 h-20 rounded-2xl border-2 border-[#1C1817] text-lg"
                 />
                 <div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#B03A40] text-white text-[10px] font-bold uppercase tracking-wider">
+                  <span className={`${PILL} bg-[#B03A40] text-[#FFFDF9]`}>
                     {activeOfficer.committee}
                   </span>
                   <h3 id="officer-dialog-name" className="text-xl font-bold text-[#2D0A0C] mt-1">
@@ -354,11 +329,11 @@ export const AboutSection: React.FC = () => {
                 </div>
 
                 {(activeOfficer.email || activeOfficer.linkedin || activeOfficer.instagram) && (
-                  <div className="pt-4 border-t border-[#B03A40]/10 flex flex-wrap items-center gap-3">
+                  <div className="pt-4 border-t-2 border-[#1C1817] flex flex-wrap items-center gap-3">
                     {activeOfficer.email && (
                       <a
                         href={`mailto:${activeOfficer.email}`}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FDF8F1] border border-[#B03A40]/20 text-xs font-bold text-[#2D0A0C] hover:border-[#B03A40]"
+                        className={`${BTN_NEUTRAL} ${BTN_SM}`}
                       >
                         <Mail className="w-4 h-4 text-[#B03A40]" />
                         <span>Contact Officer</span>
@@ -369,7 +344,7 @@ export const AboutSection: React.FC = () => {
                         href={activeOfficer.linkedin}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B66C2] text-white text-xs font-bold hover:opacity-90"
+                        className={`${BTN_BASE} ${BTN_SM} bg-[#0B66C2] text-white`}
                       >
                         <Linkedin className="w-4 h-4" />
                         <span>LinkedIn</span>
@@ -380,7 +355,7 @@ export const AboutSection: React.FC = () => {
                         href={activeOfficer.instagram}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E1306C] text-white text-xs font-bold hover:opacity-90"
+                        className={`${BTN_BASE} ${BTN_SM} bg-[#E1306C] text-white`}
                       >
                         <Instagram className="w-4 h-4" />
                         <span>Instagram</span>

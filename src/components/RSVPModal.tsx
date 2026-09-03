@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EventItem } from '../types';
 import { useScrollLock } from '../lib/useScrollLock';
 import { Calendar, CheckCircle2, Clock, MapPin, User, Mail, Download, ExternalLink, X } from 'lucide-react';
+import { BTN_BASE, BTN_ICON, BTN_MD, BTN_NEUTRAL, BTN_PRIMARY, INPUT, INPUT_SM, MODAL, PILL } from '../lib/styles';
 
 interface RSVPModalProps {
   event: EventItem | null;
@@ -39,7 +40,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <motion.div
-        className="bg-[#FFFDF9] border border-[#EADBCE] rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative space-y-6"
+        className={`${MODAL} p-6 sm:p-8 max-w-lg w-full relative space-y-6`}
         initial={reduce ? undefined : { opacity: 0, y: 16, scale: 0.97 }}
         animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
         exit={reduce ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
@@ -48,7 +49,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
         
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-[#524B47] hover:bg-[#FDF8F1]"
+          className={`absolute top-5 right-5 ${BTN_ICON}`}
         >
           <X className="w-5 h-5" />
         </button>
@@ -56,7 +57,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
         {!confirmed ? (
           <form onSubmit={handleRSVP} className="space-y-5">
             <div className="space-y-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#B03A40] text-white text-[10px] font-bold uppercase">
+              <span className={`${PILL} bg-[#B03A40] text-[#FFFDF9]`}>
                 {event.category}
               </span>
               <h3 className="text-xl font-bold text-[#1C1817] leading-snug">
@@ -74,7 +75,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
               </div>
             </div>
 
-            <div className="space-y-3 pt-3 border-t border-[#EADBCE]">
+            <div className="space-y-3 pt-3 border-t-2 border-[#1C1817]">
               <div>
                 <label className="block text-xs font-bold text-[#1C1817] mb-1">
                   Full Name *
@@ -85,7 +86,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
                   placeholder="e.g. Jane Doe"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-xs text-[#1C1817] focus:outline-none focus:border-[#B03A40]"
+                  className={`${INPUT} ${INPUT_SM}`}
                 />
               </div>
 
@@ -99,21 +100,21 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
                   placeholder="j.doe@university.edu"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-xs text-[#1C1817] focus:outline-none focus:border-[#B03A40]"
+                  className={`${INPUT} ${INPUT_SM}`}
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl text-xs font-bold text-white bg-[#B03A40] hover:bg-[#8e202b] shadow-md transition-all"
+              className={`${BTN_PRIMARY} w-full px-5 py-3 text-xs`}
             >
               Confirm Seat RSVP
             </button>
           </form>
         ) : (
           <div className="text-center py-6 space-y-4">
-            <div className="w-14 h-14 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-full border-2 border-[#1C1817] bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
@@ -129,7 +130,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
                 href={gcalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#4285F4] hover:opacity-90 flex items-center justify-center gap-2"
+                className={`${BTN_BASE} w-full px-5 py-2.5 text-xs bg-[#4285F4] text-white`}
               >
                 <Calendar className="w-4 h-4" />
                 <span>Add to Google Calendar</span>
@@ -138,7 +139,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
 
               <button
                 onClick={onClose}
-                className="w-full py-2.5 rounded-xl text-xs font-bold text-[#1C1817] bg-[#FDF8F1] border border-[#EADBCE]"
+                className={`${BTN_NEUTRAL} w-full px-5 py-2.5 text-xs`}
               >
                 Close Window
               </button>

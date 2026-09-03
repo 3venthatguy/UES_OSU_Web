@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { EarthModel } from './EarthModel';
 import { Trophy, Calendar, ArrowRight } from 'lucide-react';
 import siteConfig from '../data/siteConfig.json';
+import { BTN_BASE, BTN_LG, BTN_NEUTRAL, BTN_PRIMARY, BTN_SM, CARD, CARD_FRAME } from '../lib/styles';
 import { Reveal, RevealItem, RevealGate, useSettleTransform } from './Reveal';
 import {
   heroGlobe,
@@ -209,7 +210,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <button
                   onClick={() => onNavigate('case-comp')}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-base font-bold text-white bg-[#B03A40] hover:bg-[#8e202b] active:scale-95 shadow-lg shadow-[#B03A40]/25 transition-all duration-200"
+                  className={`${BTN_PRIMARY} ${BTN_LG}`}
                 >
                   <Trophy className="w-5 h-5 text-[#F07B41]" />
                   <span>2026 Case Comp ($10k)</span>
@@ -218,7 +219,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
 
                 <button
                   onClick={() => onNavigate('events')}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-base font-bold text-[#1C1817] bg-white hover:bg-[#FFFDF9] border border-[#B03A40]/20 hover:border-[#B03A40] active:scale-95 shadow-xs transition-all duration-200"
+                  className={`${BTN_NEUTRAL} ${BTN_LG}`}
                 >
                   <Calendar className="w-5 h-5 text-[#B03A40]" />
                   <span>Upcoming Events</span>
@@ -232,7 +233,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         <Reveal stagger className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-6">
 
           {/* Bento Card 1: Mission & Membership Metrics */}
-          <RevealItem className="md:col-span-5 border border-[#B03A40]/20 rounded-3xl p-6 sm:p-8 bg-white/80 backdrop-blur-xs flex flex-col justify-between space-y-6 shadow-xs hover:border-[#B03A40]/40 transition-colors">
+          <RevealItem className={`md:col-span-5 ${CARD} p-6 sm:p-8 flex flex-col justify-between space-y-6`}>
             <div className="space-y-3">
               <span className="text-[10px] uppercase tracking-widest font-bold text-[#F07B41]">Our Mission</span>
               <h3 className="text-2xl font-bold text-[#B03A40] leading-tight">
@@ -243,7 +244,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#B03A40]/10">
+            <div className="grid grid-cols-2 gap-4 pt-4 border-t-2 border-[#1C1817]">
               <div>
                 <div className="text-2xl font-black text-[#B03A40]">500+</div>
                 <div className="text-[11px] font-semibold text-[#605753] uppercase tracking-wider">Active Members</div>
@@ -256,14 +257,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           </RevealItem>
 
           {/* Bento Card 2: Featured Events Preview */}
-          <RevealItem className="md:col-span-4 border border-[#B03A40]/20 rounded-3xl p-6 sm:p-8 bg-white/80 backdrop-blur-xs flex flex-col justify-between space-y-4 shadow-xs hover:border-[#B03A40]/40 transition-colors">
+          <RevealItem className={`md:col-span-4 ${CARD} p-6 sm:p-8 flex flex-col justify-between space-y-4`}>
             <div>
               <span className="text-[10px] uppercase tracking-widest font-bold text-[#F07B41] mb-4 block">
                 Upcoming Spotlight
               </span>
               <div className="space-y-4">
-                <div className="flex items-center gap-4 p-2.5 rounded-2xl bg-[#FDF8F1] border border-[#B03A40]/10">
-                  <div className="w-12 h-12 rounded-xl bg-[#B03A40]/10 flex flex-col items-center justify-center text-[#B03A40] font-bold shrink-0">
+                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817]">
+                  <div className="w-12 h-12 rounded-lg border-2 border-[#1C1817] bg-[#B03A40]/10 flex flex-col items-center justify-center text-[#B03A40] font-bold shrink-0">
                     <span className="text-[10px]">OCT</span>
                     <span className="text-base leading-none">18</span>
                   </div>
@@ -273,8 +274,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 p-2.5 rounded-2xl bg-[#FDF8F1] border border-[#B03A40]/10">
-                  <div className="w-12 h-12 rounded-xl bg-[#F07B41]/10 flex flex-col items-center justify-center text-[#F07B41] font-bold shrink-0">
+                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817]">
+                  <div className="w-12 h-12 rounded-lg border-2 border-[#1C1817] bg-[#F07B41]/10 flex flex-col items-center justify-center text-[#F07B41] font-bold shrink-0">
                     <span className="text-[10px]">OCT</span>
                     <span className="text-base leading-none">28</span>
                   </div>
@@ -288,7 +289,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
 
             <button
               onClick={() => onNavigate('events')}
-              className="w-full py-2.5 bg-[#FDF8F1] hover:bg-[#B03A40]/5 border border-[#B03A40]/20 rounded-xl text-xs font-bold text-[#B03A40] transition-colors flex items-center justify-center gap-1.5"
+              className={`${BTN_BASE} ${BTN_SM} w-full bg-[#FDF8F1] hover:bg-white text-[#B03A40]`}
             >
               <span>View Full Calendar</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -296,7 +297,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           </RevealItem>
 
           {/* Bento Card 3: High Impact Solid Accent Box */}
-          <RevealItem className="md:col-span-3 border border-[#B03A40] rounded-3xl p-6 sm:p-8 bg-[#B03A40] text-white flex flex-col justify-between space-y-6 shadow-md">
+          <RevealItem className={`md:col-span-3 ${CARD_FRAME} bg-[#B03A40] p-6 sm:p-8 text-white flex flex-col justify-between space-y-6`}>
             <span className="text-[10px] uppercase tracking-widest font-bold text-[#FFD3B5]">
               Active Resources
             </span>
@@ -308,7 +309,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
             </div>
             <button
               onClick={() => onNavigate('resources')}
-              className="w-full py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold transition-all text-white"
+              className={`${BTN_BASE} ${BTN_SM} w-full bg-white text-[#B03A40] hover:bg-[#FDF8F1]`}
             >
               Access Resource Archive
             </button>

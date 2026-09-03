@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { Trophy, Users, CheckCircle2, AlertCircle, Send, Sparkles, X } from 'lucide-react';
 import caseCompData from '../data/caseComp.json';
 import { useScrollLock } from '../lib/useScrollLock';
+import { BTN_ICON, BTN_MD, BTN_PRIMARY, BTN_SM, INPUT, INPUT_MD, INPUT_SM, MODAL, PILL } from '../lib/styles';
 
 interface RegistrationModalProps {
   isOpen: boolean;
@@ -58,7 +59,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <motion.div
-        className="bg-[#FFFDF9] border border-[#EADBCE] rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative my-8 space-y-6"
+        className={`${MODAL} p-6 sm:p-8 max-w-2xl w-full relative my-8 space-y-6`}
         initial={reduce ? undefined : { opacity: 0, y: 16, scale: 0.97 }}
         animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
         exit={reduce ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
@@ -68,7 +69,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-[#524B47] hover:bg-[#FDF8F1] transition-colors"
+          className={`absolute top-5 right-5 ${BTN_ICON}`}
         >
           <X className="w-5 h-5" />
         </button>
@@ -76,7 +77,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
         {!submitted ? (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-1">
-              <span className="px-3 py-1 rounded-full bg-[#FDF8F1] border border-[#EADBCE] text-[11px] font-bold text-[#B03A40] uppercase tracking-wider inline-flex items-center gap-1.5">
+              <span className={`${PILL} bg-[#FDF8F1] text-[#B03A40]`}>
                 <Trophy className="w-3.5 h-3.5 text-[#F07B41]" /> Team Registration Portal
               </span>
               <h3 className="text-2xl font-black text-[#1C1817]">
@@ -99,7 +100,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                   placeholder="e.g. Econometric Vanguard"
                   value={formData.teamName}
                   onChange={(e) => setFormData({ ...formData, teamName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-sm text-[#1C1817] focus:outline-none focus:border-[#B03A40]"
+                  className={`${INPUT} ${INPUT_MD}`}
                 />
               </div>
 
@@ -113,7 +114,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                   placeholder="e.g. Stanford University"
                   value={formData.university}
                   onChange={(e) => setFormData({ ...formData, university: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-sm text-[#1C1817] focus:outline-none focus:border-[#B03A40]"
+                  className={`${INPUT} ${INPUT_MD}`}
                 />
               </div>
             </div>
@@ -129,10 +130,10 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                     key={t.id}
                     type="button"
                     onClick={() => setFormData({ ...formData, track: t.id })}
-                    className={`p-3 rounded-2xl border text-left text-xs font-semibold transition-all ${
+                    className={`p-3 rounded-xl border-2 border-[#1C1817] text-left text-xs font-semibold transition-colors ${
                       formData.track === t.id
-                        ? 'bg-[#B03A40] text-white border-[#B03A40] shadow-sm'
-                        : 'bg-[#FDF8F1] text-[#524B47] border-[#EADBCE] hover:border-[#B03A40]'
+                        ? 'bg-[#B03A40] text-white'
+                        : 'bg-[#FDF8F1] text-[#524B47] hover:bg-white'
                     }`}
                   >
                     <div className="font-bold mb-0.5">{t.name.split(':')[0]}</div>
@@ -143,7 +144,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
             </div>
 
             {/* Team Leader Contact */}
-            <div className="space-y-3 pt-2 border-t border-[#EADBCE]">
+            <div className="space-y-3 pt-2 border-t-2 border-[#1C1817]">
               <h4 className="text-xs font-bold text-[#1C1817] uppercase tracking-wider">
                 Primary Team Leader (Point of Contact)
               </h4>
@@ -154,7 +155,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                   placeholder="Full Name *"
                   value={formData.leadName}
                   onChange={(e) => setFormData({ ...formData, leadName: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-xs text-[#1C1817] focus:outline-none focus:border-[#B03A40]"
+                  className={`${INPUT} ${INPUT_SM}`}
                 />
                 <input
                   type="email"
@@ -162,7 +163,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                   placeholder="University Email Address *"
                   value={formData.leadEmail}
                   onChange={(e) => setFormData({ ...formData, leadEmail: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-xs text-[#1C1817] focus:outline-none focus:border-[#B03A40]"
+                  className={`${INPUT} ${INPUT_SM}`}
                 />
               </div>
             </div>
@@ -178,21 +179,21 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                   placeholder="Member 2 Name & Major"
                   value={formData.member2}
                   onChange={(e) => setFormData({ ...formData, member2: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-xs text-[#1C1817] focus:outline-none"
+                  className={`${INPUT} ${INPUT_SM}`}
                 />
                 <input
                   type="text"
                   placeholder="Member 3 Name & Major"
                   value={formData.member3}
                   onChange={(e) => setFormData({ ...formData, member3: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-xs text-[#1C1817] focus:outline-none"
+                  className={`${INPUT} ${INPUT_SM}`}
                 />
                 <input
                   type="text"
                   placeholder="Member 4 Name & Major"
                   value={formData.member4}
                   onChange={(e) => setFormData({ ...formData, member4: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FDF8F1] border border-[#EADBCE] text-xs text-[#1C1817] focus:outline-none"
+                  className={`${INPUT} ${INPUT_SM}`}
                 />
               </div>
             </div>
@@ -204,7 +205,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                 required
                 checked={formData.agreedToRules}
                 onChange={(e) => setFormData({ ...formData, agreedToRules: e.target.checked })}
-                className="mt-0.5 rounded border-[#EADBCE] text-[#B03A40] focus:ring-[#B03A40]"
+                className="mt-0.5 rounded-sm border-2 border-[#1C1817] text-[#B03A40] focus:ring-[#1C1817]"
               />
               <span>
                 I confirm that all team members are enrolled undergraduate students and agree to abide by the UES Honor Code and submission guidelines.
@@ -214,7 +215,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full py-3.5 rounded-2xl text-sm font-bold text-white bg-[#B03A40] hover:bg-[#8e202b] shadow-lg shadow-[#B03A40]/25 transition-all flex items-center justify-center gap-2"
+              className={`${BTN_PRIMARY} w-full px-5 py-3.5 text-sm`}
             >
               <Send className="w-4 h-4 text-[#F07B41]" />
               <span>Complete Team Registration</span>
@@ -223,7 +224,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
         ) : (
           /* Confirmation State */
           <div className="text-center py-8 space-y-5">
-            <div className="w-16 h-16 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-full border-2 border-[#1C1817] bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
@@ -239,7 +240,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#FDF8F1] border border-[#EADBCE] inline-block text-left text-xs font-mono">
+            <div className="p-4 rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817] inline-block text-left text-xs font-mono">
               <span className="text-[#605753]">Confirmation Reference:</span>{' '}
               <span className="font-bold text-[#B03A40] text-sm">{refId}</span>
             </div>
@@ -247,7 +248,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
             <div>
               <button
                 onClick={onClose}
-                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#B03A40]"
+                className={`${BTN_PRIMARY} ${BTN_SM}`}
               >
                 Close & Return to Hub
               </button>

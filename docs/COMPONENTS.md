@@ -95,9 +95,10 @@ The region details that open out of the hero Earth when a pin is clicked. **Prop
 
 ## `AboutSection.tsx`
 
-- **State:** `selectedCommittee` (filter, default `'All'`), `activeOfficerModal: Officer | null` (bio modal).
-- Renders mission/vision copy from `general.json`, the 4 "pillars" (icon keyed against a local `pillarIcons` lookup map — see gotcha below), a 4-item history timeline, and a filterable officer grid from `officers.json`.
-- **Committee filter list is hardcoded** in the component (`AboutSection.tsx:11`: `['All', 'Executive Board', 'Case Comp Committee', 'Academic Affairs', 'Corporate Relations', 'Research & Journal']`) rather than derived from the officer data — adding an officer with a new committee value requires manually updating this array too, or their card will still render but won't be reachable via the filter pills (only "All" would show them).
+- **State:** `activeOfficer: Officer | null` (bio dialog), plus refs for returning focus to the card that opened it.
+- Renders mission/vision copy from `general.json`, the 4 "pillars" (icon keyed against a local `pillarIcons` lookup map — see gotcha below), a 4-item history timeline, and the officer grid from `officers.json`. There is no committee filter; every officer is always shown.
+- **Officer cards are photo-first**: name centred above a `aspect-[4/5]` portrait, title right-aligned below it in an accent colour cycled by index (`ROLE_COLORS`). Everything else about an officer — year, majors, minors, committee, bio, contact links — lives only in the dialog, so a field that stops rendering there becomes unreachable. Photos resolve from the officer's `id` via `lib/profilePhotos.ts`; a missing file falls back to initials in the same box.
+- **The card carries `layoutId`, so it must not be wrapped in anything that animates a transform** (hence the plain `<Reveal>` around the grid, not `<Reveal stagger>`). Framer owns the hover lift; the card's class contributes only the black extrusion (`CARD_MOTION`), because a CSS translate on top of a Framer `y` would double the movement.
 - **Icon lookup gotcha:** `pillar.icon` in `general.json` is a string (`"BookOpen"`, `"Trophy"`, etc.) resolved against the `pillarIcons` record (`AboutSection.tsx:17-22`). Adding a pillar with a new icon name in JSON requires adding a matching entry to this map, or nothing renders for that icon (no fallback/placeholder).
 - Officer modal shows full bio + mailto link + LinkedIn link, driven by clicking any officer card.
 

@@ -9,6 +9,7 @@ import {
 import { ExternalLink, X } from 'lucide-react';
 import type { EconomicRegion, EconomicRegionsFile } from '../types';
 import { EASE_OUT } from '../lib/motion';
+import { BTN_ICON } from '../lib/styles';
 
 /**
  * The region details that open out of the hero Earth when a pin is clicked.
@@ -50,9 +51,9 @@ import { EASE_OUT } from '../lib/motion';
  * clears the globe entirely. From xl the split cards below take over.
  */
 const SHEET_CLASS = `absolute inset-x-0 bottom-0 z-20 max-h-[55%] overflow-y-auto select-text
-  bg-[#FFFDF9] border-t border-[#EADBCE] rounded-t-3xl shadow-2xl
+  bg-[#FFFDF9] border-t-2 border-[#1C1817] rounded-t-2xl
   md:inset-x-auto md:left-5 md:bottom-5 md:w-[400px] md:max-h-[86%]
-  md:border md:rounded-3xl xl:hidden`;
+  md:border-2 md:rounded-2xl md:shadow-[6px_6px_0_0_#1C1817] xl:hidden`;
 
 /**
  * A flanking card, sized to the gutter it sits in.
@@ -66,7 +67,7 @@ const SHEET_CLASS = `absolute inset-x-0 bottom-0 z-20 max-h-[55%] overflow-y-aut
  * a moving 3D canvas, and small type over a rotating planet is unreadable.
  */
 const SPLIT_CARD_CLASS = `pointer-events-auto relative w-[288px] max-h-full overflow-y-auto select-text
-  bg-[#FFFDF9] border border-[#EADBCE] rounded-3xl shadow-2xl px-6 py-5`;
+  bg-[#FFFDF9] border-2 border-[#1C1817] rounded-2xl shadow-[6px_6px_0_0_#1C1817] px-6 py-5`;
 
 /**
  * Half the globe box, from the outer inset to the exact centre.
@@ -107,7 +108,7 @@ const CloseButton: React.FC<{ onClose: () => void; className?: string }> = ({
   <button
     onClick={onClose}
     aria-label="Close region details"
-    className={`${className} p-2 rounded-full text-[#524B47] hover:bg-[#FDF8F1] transition-colors`}
+    className={`${className} ${BTN_ICON}`}
   >
     <X className="w-5 h-5" />
   </button>
@@ -145,7 +146,7 @@ const RegionFigures: React.FC<{ region: EconomicRegion; meta: EconomicRegionsFil
         {region.indicators.map((indicator) => (
           <div
             key={indicator.label}
-            className="rounded-2xl bg-[#FDF8F1] border border-[#B03A40]/10 px-3.5 py-2.5"
+            className="rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817] px-3.5 py-2.5"
           >
             <div className="text-lg font-black text-[#B03A40] leading-none">{indicator.value}</div>
             <div className="mt-1.5 text-[10px] font-semibold text-[#605753] uppercase tracking-wider leading-tight">
@@ -155,14 +156,14 @@ const RegionFigures: React.FC<{ region: EconomicRegion; meta: EconomicRegionsFil
         ))}
       </div>
     ) : (
-      <div className="rounded-2xl bg-[#FDF8F1] border border-[#B03A40]/10 px-4 py-3 text-xs text-[#605753]">
+      <div className="rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817] px-4 py-3 text-xs text-[#605753]">
         No economic data is reported for this region.
       </div>
     )}
 
     {/* Largest Economies */}
     {region.economies.length > 0 && (
-      <div className="space-y-2 pt-1 border-t border-[#EADBCE]">
+      <div className="space-y-2 pt-1 border-t-2 border-[#1C1817]">
         <span className={`${EYEBROW_CLASS} block pt-3`}>Largest Economies</span>
         <ul className="space-y-1.5">
           {region.economies.map((economy) => (
@@ -177,7 +178,7 @@ const RegionFigures: React.FC<{ region: EconomicRegion; meta: EconomicRegionsFil
 
     {/* Provenance. Not decoration: it is what separates these figures from
         the invented ones this hero used to show. */}
-    <div className="pt-3 border-t border-[#EADBCE] space-y-1">
+    <div className="pt-3 border-t-2 border-[#1C1817] space-y-1">
       <a
         href={meta.sourceUrl}
         target="_blank"
@@ -227,10 +228,10 @@ const RegionSheetContent: React.FC<RegionContentProps> = ({ region, meta, onClos
     >
       {/* Grab handle + header — the only surface that starts a dismiss drag */}
       <div
-        className="sticky top-0 z-10 bg-[#FFFDF9] px-6 pt-3 pb-4 rounded-t-3xl touch-none"
+        className="sticky top-0 z-10 bg-[#FFFDF9] px-6 pt-3 pb-4 rounded-t-2xl touch-none"
         onPointerDown={(event) => dragControls.start(event)}
       >
-        <div className="w-10 h-1 rounded-full bg-[#EADBCE] mx-auto mb-4 md:hidden" />
+        <div className="w-10 h-1.5 rounded-full bg-[#1C1817] mx-auto mb-4 md:hidden" />
 
         <CloseButton onClose={onClose} />
 

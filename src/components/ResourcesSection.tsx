@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BookOpen, Download, FileText, Sliders, TrendingUp, DollarSign, Activity, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import resourcesData from '../data/resources.json';
 import { Reveal, RevealItem } from './Reveal';
+import { CARD, CARD_INTERACTIVE, PILL } from '../lib/styles';
 
 export const ResourcesSection: React.FC = () => {
   // Simulator Controls State
@@ -30,12 +31,12 @@ export const ResourcesSection: React.FC = () => {
   }
 
   return (
-    <section id="resources" className="py-20 bg-white/50 border-t border-[#B03A40]/10">
+    <section id="resources" className="py-20 bg-white/50 border-t-2 border-[#1C1817]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Section Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#B03A40]/20 text-[10px] font-bold text-[#B03A40] uppercase tracking-widest shadow-xs">
+          <span className={`${PILL} tracking-widest bg-white text-[#B03A40]`}>
             <BookOpen className="w-3.5 h-3.5 text-[#F07B41]" /> Knowledge Hub & Tools
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#2D0A0C] tracking-tight">
@@ -61,11 +62,11 @@ export const ResourcesSection: React.FC = () => {
             {resourcesData.academicGuides.map((res) => (
               <RevealItem
                 key={res.id}
-                className="bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 shadow-xs hover:border-[#B03A40] transition-colors flex flex-col justify-between space-y-4"
+                className={`${CARD_INTERACTIVE} p-6 flex flex-col justify-between space-y-4`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FDF8F1] border border-[#B03A40]/20 text-[10px] font-bold text-[#B03A40] uppercase tracking-wider">
+                    <span className={`${PILL} bg-[#FDF8F1] text-[#B03A40]`}>
                       {res.category}
                     </span>
                     <span className="text-[10px] font-bold text-[#605753]">
@@ -82,7 +83,7 @@ export const ResourcesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#B03A40]/10 flex items-center justify-between">
+                <div className="pt-3 border-t-2 border-[#1C1817] flex items-center justify-between">
                   <span className="text-[11px] font-medium text-[#605753]">
                     By {res.author}
                   </span>
@@ -101,10 +102,10 @@ export const ResourcesSection: React.FC = () => {
         </div>
 
         {/* Interactive Macroeconomic Policy Simulator - Bento Container */}
-        <Reveal className="bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 sm:p-10 space-y-8 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#B03A40]/10">
+        <Reveal className={`${CARD} p-6 sm:p-10 space-y-8`}>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b-2 border-[#1C1817]">
             <div className="space-y-1">
-              <span className="px-3 py-1 rounded-full bg-[#B03A40] text-white text-[10px] font-bold uppercase tracking-widest inline-flex items-center gap-1.5">
+              <span className={`${PILL} tracking-widest bg-[#B03A40] text-[#FFFDF9]`}>
                 <Sliders className="w-3.5 h-3.5 text-[#F07B41]" /> Interactive Lab
               </span>
               <h3 className="text-2xl font-black text-[#2D0A0C]">
@@ -116,7 +117,7 @@ export const ResourcesSection: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className={`px-3 py-1.5 rounded-full text-white text-xs font-bold ${statusBadge.color}`}>
+              <span className={`px-3 py-1.5 rounded-full border-2 border-[#1C1817] text-white text-xs font-bold ${statusBadge.color}`}>
                 {statusBadge.label}
               </span>
             </div>
@@ -125,7 +126,7 @@ export const ResourcesSection: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
             {/* Left Controls Column (Sliders) */}
-            <div className="lg:col-span-5 space-y-6 bg-[#FDF8F1] border border-[#B03A40]/10 p-6 rounded-2xl">
+            <div className="lg:col-span-5 space-y-6 bg-[#FDF8F1] border-2 border-[#1C1817] p-6 rounded-xl">
               <h4 className="text-xs font-bold text-[#2D0A0C] uppercase tracking-wider flex items-center gap-1.5">
                 <DollarSign className="w-4 h-4 text-[#B03A40]" /> Policy Instrument Controls
               </h4>
@@ -206,19 +207,19 @@ export const ResourcesSection: React.FC = () => {
               
               {/* Output Metrics Grid */}
               <div className="grid grid-cols-3 gap-4">
-                <div className="bg-[#FDF8F1] border border-[#B03A40]/10 rounded-2xl p-4 text-center">
+                <div className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl p-4 text-center">
                   <div className="text-[10px] font-bold text-[#605753] uppercase">Real GDP Growth</div>
                   <div className="text-2xl font-black text-[#B03A40] mt-1">{gdpGrowth}%</div>
                   <span className="text-[10px] text-[#605753]">Target: +2.5%</span>
                 </div>
 
-                <div className="bg-[#FDF8F1] border border-[#B03A40]/10 rounded-2xl p-4 text-center">
+                <div className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl p-4 text-center">
                   <div className="text-[10px] font-bold text-[#605753] uppercase">CPI Inflation</div>
                   <div className="text-2xl font-black text-[#F07B41] mt-1">{inflationRate}%</div>
                   <span className="text-[10px] text-[#605753]">Target: 2.0%</span>
                 </div>
 
-                <div className="bg-[#FDF8F1] border border-[#B03A40]/10 rounded-2xl p-4 text-center">
+                <div className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl p-4 text-center">
                   <div className="text-[10px] font-bold text-[#605753] uppercase">Unemployment</div>
                   <div className="text-2xl font-black text-[#2D0A0C] mt-1">{unemployment}%</div>
                   <span className="text-[10px] text-[#605753]">NAIRU: 4.2%</span>
@@ -226,13 +227,13 @@ export const ResourcesSection: React.FC = () => {
               </div>
 
               {/* SVG AD-AS Curve Graph */}
-              <div className="bg-[#FDF8F1] border border-[#B03A40]/10 rounded-2xl p-5 space-y-2">
+              <div className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl p-5 space-y-2">
                 <div className="flex justify-between items-center text-xs font-bold text-[#2D0A0C]">
                   <span>Aggregate Demand & Supply Model (AD / AS)</span>
                   <span className="text-[10px] text-[#524B47] font-normal">{statusBadge.desc}</span>
                 </div>
 
-                <div className="w-full h-48 bg-white rounded-xl relative border border-[#B03A40]/10 p-3 flex items-center justify-center">
+                <div className="w-full h-48 bg-white rounded-xl relative border-2 border-[#1C1817] p-3 flex items-center justify-center">
                   <svg className="w-full h-full" viewBox="0 0 300 160">
                     {/* Axes */}
                     <line x1="30" y1="130" x2="280" y2="130" stroke="#B03A40" strokeOpacity="0.2" strokeWidth="2" />

@@ -14,6 +14,7 @@ import { pageVariants, PAGE_TRANSITION_MAX_MS } from './lib/motion';
 import { useSmoothScroll, scrollToTop } from './lib/smoothScroll';
 import siteConfig from './data/siteConfig.json';
 import { ArrowRight, ChevronRight, Home, Users, Trophy, Calendar, BookOpen, UserPlus } from 'lucide-react';
+import { BTN_NEUTRAL, BTN_SM, CARD_FRAME_INTERACTIVE, CARD_INTERACTIVE } from './lib/styles';
 
 /**
  * Slide direction is derived from this order, so it can never drift from what
@@ -93,9 +94,9 @@ const PageShell: React.FC<{
   children: React.ReactNode;
 }> = ({ label, onNavigate, children }) => (
   <div>
-    <div className="bg-white/80 border-b border-[#B03A40]/15 py-8 px-4 sm:px-8">
+    <div className="bg-white border-b-2 border-[#1C1817] py-8 px-4 sm:px-8">
       <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs font-bold text-[#605753]">
-        <button onClick={() => onNavigate('hero')} className="hover:text-[#B03A40] flex items-center gap-1">
+        <button onClick={() => onNavigate('hero')} className={`${BTN_NEUTRAL} ${BTN_SM}`}>
           <Home className="w-3.5 h-3.5" />
           <span>Home</span>
         </button>
@@ -127,9 +128,9 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
           <RevealButton
             key={id}
             onClick={() => onNavigate(id)}
-            className="bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 text-left hover:border-[#B03A40] hover:shadow-xs transition-[border-color,box-shadow] space-y-4 group"
+            className={`${CARD_INTERACTIVE} p-6 text-left space-y-4 group`}
           >
-            <div className={`w-10 h-10 rounded-2xl ${iconClass} flex items-center justify-center`}>
+            <div className={`w-10 h-10 rounded-xl border-2 border-[#1C1817] ${iconClass} flex items-center justify-center`}>
               <Icon className="w-5 h-5" />
             </div>
             <div>
@@ -145,9 +146,9 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
         {/* Hub Card: Get Involved — the wide accent tile */}
         <RevealButton
           onClick={() => onNavigate('get-involved')}
-          className="bg-[#B03A40] text-white border border-[#B03A40] rounded-3xl p-6 text-left hover:bg-[#8e202b] transition-colors space-y-4 group sm:col-span-2 lg:col-span-2 shadow-sm"
+          className={`${CARD_FRAME_INTERACTIVE} bg-[#B03A40] hover:bg-[#8e202b] text-white p-6 text-left space-y-4 group sm:col-span-2 lg:col-span-2`}
         >
-          <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-white">
+          <div className="w-10 h-10 rounded-xl border-2 border-[#1C1817] bg-white/10 flex items-center justify-center text-white">
             <UserPlus className="w-5 h-5" />
           </div>
           <div className="flex items-end justify-between">

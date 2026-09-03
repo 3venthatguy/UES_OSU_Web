@@ -856,7 +856,7 @@ export const EarthModel: React.FC = () => {
     : null;
 
   return (
-    <div className="relative w-full h-[520px] sm:h-[600px] md:h-[680px] rounded-3xl overflow-hidden select-none">
+    <div className="relative w-full h-[520px] sm:h-[600px] md:h-[680px] rounded-2xl overflow-hidden select-none">
       {/* On a phone the sheet takes the lower 55% of a 520px-tall canvas, and the
           globe is centred in it, so without this only the polar cap clears the
           card. Lifting the canvas by 16% of its height brings about two-thirds of

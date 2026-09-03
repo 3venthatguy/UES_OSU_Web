@@ -1,6 +1,6 @@
 # Design System
 
-There is no formal design-token file, no `tailwind.config.js` theme extension, and no shared style constants module in code. The palette below was reverse-engineered from consistent hex values repeated across every component, cross-checked against the (unused-by-code) reference values in `siteConfig.json`'s `projectSettings`. **Treat this document as the source of truth for "what the brand colors are" going forward** — if you introduce a new color, add it here and use the exact same hex everywhere rather than eyeballing a similar shade.
+There is no formal design-token file and no `tailwind.config.js` theme extension, but surfaces are no longer styled ad hoc: **every card, button, badge, input and modal composes the class-string constants in `src/lib/styles.ts`** (see [Surfaces](#surfaces-srclibstylests) below). Colours are still written as Tailwind arbitrary values rather than theme names. The palette below was reverse-engineered from consistent hex values repeated across every component, cross-checked against the (unused-by-code) reference values in `siteConfig.json`'s `projectSettings`. **Treat this document as the source of truth for "what the brand colors are" going forward** — if you introduce a new color, add it here and use the exact same hex everywhere rather than eyeballing a similar shade.
 
 ## Color palette
 
@@ -14,8 +14,9 @@ There is no formal design-token file, no `tailwind.config.js` theme extension, a
 | Light accent / highlight text on dark red | `#FFD3B5` | Small labels on red/gradient backgrounds |
 | Background (cream) | `#FDF8F1` | Page background, light section backgrounds |
 | Card surface (near-white) | `#FFFDF9` | Modal backgrounds, floating overlay cards |
-| Border (tan/cream) | `#EADBCE` | Modal/overlay borders, dividers on cream surfaces |
+| Border (tan/cream) | `#EADBCE` | Retired — every border is now ink `#1C1817`. Kept here only so the value is recognisable in old diffs |
 | Heading text (near-black/maroon-black) | `#1C1817` / `#2D0A0C` | Body base text (`#1C1817`) vs. large headings (`#2D0A0C`) — both dark, used somewhat interchangeably per component |
+| Ink (outline / extrusion) | `#1C1817` | Every border and every hard offset shadow — the same near-black as body text, reused as the outline colour |
 | Body text (warm gray) | `#524B47` | Paragraph/description text |
 | Muted text (lighter warm gray) | `#605753` | Secondary/meta text, timestamps, small labels |
 | Footer background (near-black) | `#1C1817` | Footer section only |
@@ -53,14 +54,35 @@ If the Earth ever needs re-grading, the only levers are:
 
 The dominant layout idiom throughout the site (explicitly named "Bento" in code comments, e.g. `HeroSection.tsx:67`, `App.tsx:49`) is a `grid grid-cols-1 md:grid-cols-12` (or similar) container of independently-bordered, rounded, padded cards (`rounded-3xl`, `border`, `shadow-xs`), each spanning a subset of columns (`md:col-span-5`, `md:col-span-4`, etc.) to create an asymmetric magazine-style mosaic rather than a uniform grid. New sections/cards should follow this pattern for visual consistency:
 
-- Card shell: `bg-white/80 border border-[#B03A40]/20 rounded-3xl p-6 sm:p-8 shadow-xs hover:border-[#B03A40] transition-all`
-- "Solid accent" variant card (used sparingly for emphasis, e.g. hero's resources teaser, case comp's 1st place prize): filled `bg-[#B03A40]` with white text instead of the bordered light variant.
-- Section wrapper convention: `py-20`, alternating `bg-[#FDF8F1]` and `bg-white/50` between adjacent sections for subtle visual separation, `border-t border-[#B03A40]/10` at the top of each.
+- Card shell: `` className={`${CARD} p-6 sm:p-8`} `` — never a hand-written border/shadow string. Clickable cards take `CARD_INTERACTIVE`; a card that brings its own background takes `CARD_FRAME_INTERACTIVE`.
+- "Solid accent" variant card (used sparingly for emphasis, e.g. hero's resources teaser, case comp's 1st place prize): `CARD_FRAME` plus `bg-[#B03A40]` and white text instead of the plain light variant.
+- Section wrapper convention: `py-20`, alternating `bg-[#FDF8F1]` and `bg-white/50` between adjacent sections, `border-t-2 border-[#1C1817]` at the top of each — the black rule between sections is part of the look.
 - Section header convention: a small uppercase "eyebrow" label in `#F07B41`, then a large `font-black` heading in `#2D0A0C`, then a `#524B47` descriptive paragraph — repeated verbatim across `AboutSection`, `CaseCompSection`, `EventsSection`, `ResourcesSection`, `GetInvolvedSection`.
+
+## Surfaces (`src/lib/styles.ts`)
+
+Every outlined surface is a black `border-2 border-[#1C1817]` plus a hard offset shadow — the **extrusion** — that deepens up-left on hover and collapses under a press. The ramps:
+
+| Surface | Rest | Hover | Press |
+|---|---|---|---|
+| Card (`CARD_INTERACTIVE`) | `4px 4px` | `8px 8px`, steps up-left 2px | `2px 2px`, steps down-right 2px |
+| Button (`BTN_BASE` + variant + size) | `3px 3px` | `5px 5px` | `1px 1px` |
+| Modal (`MODAL`) | `8px 8px` | — | — |
+| Pill (`PILL`) | outline only | — | — |
+
+Three rules, all of which have already caused bugs once:
+
+1. **Class names must be complete literal strings** in `styles.ts`. Tailwind scans the file; a name assembled at runtime generates no CSS.
+2. **One owner per property.** A constant that sets `bg-*`/`text-*`/`rounded-*`/padding and a call site that also sets it resolve by *stylesheet* order, not by their order in the class attribute — the override can silently lose. That is why `PILL` carries no colour and `BTN_BASE` no size: the call site names them. A one-off size takes `BTN_BASE` plus its own padding rather than a size constant.
+3. **The hover uses `translate`, not `transform`** — Framer writes inline `transform` on every motion element, so the two must not share a property. Both still make the element a containing block for `position: fixed` descendants, so the interactive variants go on leaf cards and buttons only, never on a section wrapper or anything containing a modal, the navbar, or `RegionSheet`.
+
+Cards Framer already animates (the officer grid) take `CARD_MOTION`, which contributes the extrusion and no movement.
+
+On the dark footer a black extrusion is invisible, so `CARD_ON_DARK` is a cream outline with no shadow and `BTN_ON_DARK` carries the extrusion in cream.
 
 ## Border radius scale
 
-Consistently large/rounded throughout: `rounded-xl`/`rounded-2xl` for buttons/inputs/small cards, `rounded-3xl` for major cards/modals, `rounded-full` for pills/badges/avatars. There is no sharp-cornered (`rounded-none`/`rounded-md`) element anywhere in the UI — keep new elements consistent with this soft, pill-and-bento aesthetic.
+`rounded-xl` for buttons/inputs/inset panels, `rounded-2xl` for cards and modals, `rounded-full` for pills/badges/avatars/nav. `rounded-3xl` is no longer used — the outlined look wants tighter corners.
 
 ## Iconography
 
@@ -72,7 +94,7 @@ Standard Tailwind breakpoints (`sm`, `md`, `lg`, `xl`) used throughout, no custo
 
 ## Motion
 
-Hover and press states stay on Tailwind's `transition-*`/`duration-*`/`hover:`/`active:scale-95` utilities. Everything with choreography uses `motion`:
+Hover and press states come from the surface constants in `src/lib/styles.ts` (the extrusion ramp above) — not from per-site `hover:`/`active:` strings, and no longer from `active:scale-95`, which the press-in shadow replaces. Everything with choreography uses `motion`:
 
 - **Scroll reveals** — `<Reveal>` / `<Reveal stagger>` + `<RevealItem>` from `src/components/Reveal.tsx`. A block fades up 28px once its midpoint crosses 85% of viewport height; cards inside a staggered grid follow 60ms apart. Shared variants live in `src/lib/motion.ts`, the trigger in `src/lib/useReveal.ts`.
 - **Page transitions** — `AnimatePresence mode="wait"` in `App.tsx`. Direction comes from `siteConfig.navigation` order: a later tab enters from the right, an earlier one from the left.

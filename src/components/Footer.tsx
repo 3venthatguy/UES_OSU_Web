@@ -4,6 +4,7 @@ import { Mail, MapPin, Send, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import siteConfig from '../data/siteConfig.json';
 import { contact, contactMailto, getSocialIcon, socials } from '../lib/contact';
 import { Reveal, RevealItem } from './Reveal';
+import { BTN_ON_DARK, BTN_SM, CARD_ON_DARK, INPUT_ON_DARK, INPUT_SM } from '../lib/styles';
 
 interface FooterProps {
   onNavigate: (id: string) => void;
@@ -20,14 +21,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-[#1C1817] text-[#FFFDF9] pt-16 pb-12 border-t border-[#B03A40]/20">
+    <footer className="bg-[#1C1817] text-[#FFFDF9] pt-16 pb-12 border-t-2 border-[#1C1817]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Bento Grid Footer Card Container */}
-        <Reveal stagger className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-[#3A3331]">
+        <Reveal stagger className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b-2 border-[#3A3331]">
 
           {/* Brand Info - Bento Card */}
-          <RevealItem className="md:col-span-5 bg-[#25201E] border border-[#3A3331] rounded-3xl p-6 sm:p-8 space-y-4">
+          <RevealItem className={`md:col-span-5 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4`}>
             <div className="cursor-pointer" onClick={() => onNavigate('hero')}>
               <UESLogo size="md" textColor="text-white" />
             </div>
@@ -35,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               The Undergraduate Economics Society (UES) empowers students through empirical research, national case competitions, policy roundtable discussions, and corporate career development.
             </p>
 
-            <div className="space-y-2 text-xs text-[#C2BAB5] pt-2 border-t border-[#3A3331]">
+            <div className="space-y-2 text-xs text-[#C2BAB5] pt-2 border-t-2 border-[#3A3331]">
               <a href={contactMailto} className="flex items-center gap-2 hover:text-white transition-colors">
                 <Mail className="w-4 h-4 text-[#F07B41] shrink-0" />
                 <span>{contact.email}</span>
@@ -53,7 +54,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </RevealItem>
 
           {/* Quick Nav Links - Bento Card */}
-          <RevealItem className="md:col-span-3 bg-[#25201E] border border-[#3A3331] rounded-3xl p-6 sm:p-8 space-y-4 flex flex-col justify-between">
+          <RevealItem className={`md:col-span-3 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4 flex flex-col justify-between`}>
             <div className="space-y-3">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#F07B41]">
                 Quick Links
@@ -74,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
             <button
               onClick={() => onNavigate('get-involved')}
-              className="w-full py-2.5 rounded-xl bg-[#B03A40] text-white text-xs font-bold hover:bg-[#8e202b] transition-colors flex items-center justify-center gap-1.5"
+              className={`${BTN_ON_DARK} ${BTN_SM} w-full bg-[#B03A40] hover:bg-[#8e202b] text-white`}
             >
               <span>Get Involved</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#FFD3B5]" />
@@ -82,7 +83,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </RevealItem>
 
           {/* Newsletter Box - Bento Card */}
-          <RevealItem className="md:col-span-4 bg-[#25201E] border border-[#3A3331] rounded-3xl p-6 sm:p-8 space-y-4 flex flex-col justify-between">
+          <RevealItem className={`md:col-span-4 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4 flex flex-col justify-between`}>
             <div className="space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#F07B41]">
                 Economics Dispatch
@@ -103,17 +104,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   placeholder="student@university.edu"
                   value={newsEmail}
                   onChange={(e) => setNewsEmail(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#1C1817] border border-[#3A3331] text-xs text-white focus:outline-none focus:border-[#B03A40] w-full"
+                  className={`${INPUT_ON_DARK} ${INPUT_SM}`}
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#F07B41] hover:bg-[#E06C38] text-white text-xs font-bold transition-all shrink-0"
+                  className={`${BTN_ON_DARK} shrink-0 bg-[#F07B41] px-4 py-2.5 text-xs text-white hover:bg-[#E06C38]`}
                 >
                   <Send className="w-3.5 h-3.5" />
                 </button>
               </form>
             ) : (
-              <div className="p-3 rounded-xl bg-[#1C1817] text-xs text-[#10B981] font-semibold flex items-center gap-2 border border-[#10B981]/30">
+              <div className="p-3 rounded-xl bg-[#1C1817] text-xs text-[#10B981] font-semibold flex items-center gap-2 border-2 border-[#10B981]">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Subscribed! Check inbox for welcome edition.</span>
               </div>
@@ -138,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   rel="noreferrer"
                   aria-label={`UES on ${social.label}`}
                   title={social.handle}
-                  className="hover:text-white transition-colors p-2 bg-[#25201E] rounded-full border border-[#3A3331]"
+                  className="hover:text-white transition-colors p-2 bg-[#25201E] rounded-full border-2 border-[#FFFDF9]"
                 >
                   <Icon className="w-4 h-4" />
                 </a>

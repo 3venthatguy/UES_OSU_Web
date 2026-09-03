@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { UESLogo } from './UESLogo';
 import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
 import siteConfig from '../data/siteConfig.json';
+import { BTN_ACCENT, BTN_MD, BTN_SM, FOCUS } from '../lib/styles';
 
 interface NavbarProps {
   activeSection: string;
@@ -29,10 +30,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-[#FDF8F1]/90 backdrop-blur-md shadow-xs border-b border-[#B03A40]/15 py-3'
-          : 'bg-[#FDF8F1] py-4 sm:py-5'
+      className={`fixed top-0 left-0 right-0 z-50 border-b-2 border-[#1C1817] transition-all duration-300 ${
+        isScrolled ? 'bg-[#FDF8F1]/90 backdrop-blur-md py-3' : 'bg-[#FDF8F1] py-4 sm:py-5'
       }`}
     >
       {/*
@@ -46,24 +45,24 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         <div className="flex-1 min-w-0 flex justify-start">
           <button
             onClick={() => handleNavClick('hero')}
-            className="focus:outline-none focus:ring-2 focus:ring-[#B03A40] rounded-xl p-1 transition-opacity hover:opacity-90"
+            className={`rounded-xl p-1 transition-opacity hover:opacity-90 ${FOCUS}`}
           >
             <UESLogo size="md" />
           </button>
         </div>
 
         {/* Center: Navigation Links floating bento pill */}
-        <nav className="hidden lg:flex shrink-0 items-center gap-1 bg-white/80 backdrop-blur-md border border-[#B03A40]/20 rounded-full px-3 py-1.5 shadow-xs">
+        <nav className="hidden lg:flex shrink-0 items-center gap-1 bg-white backdrop-blur-md border-2 border-[#1C1817] rounded-full px-3 py-1.5 shadow-[3px_3px_0_0_#1C1817]">
           {siteConfig.navigation.centerLinks.map((link) => {
             const isActive = activeSection === link.id;
             return (
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`px-3.5 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 ${
+                className={`px-3.5 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors duration-200 ${FOCUS} ${
                   isActive
-                    ? 'bg-[#B03A40] text-white shadow-xs'
-                    : 'text-[#524B47] hover:text-[#2D0A0C] hover:bg-[#FDF8F1]'
+                    ? 'bg-[#B03A40] text-white border-2 border-[#1C1817] shadow-[2px_2px_0_0_#1C1817]'
+                    : 'border-2 border-transparent text-[#524B47] hover:text-[#2D0A0C] hover:bg-[#FDF8F1]'
                 }`}
               >
                 {link.label}
@@ -76,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         <div className="flex-1 min-w-0 flex justify-end items-center gap-2">
           <button
             onClick={() => handleNavClick(siteConfig.navigation.specialLink.id)}
-            className="group relative hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#F07B41] hover:bg-[#E06C38] active:scale-95 shadow-xs transition-all duration-200"
+            className={`group relative hidden lg:inline-flex ${BTN_ACCENT} px-5 py-2.5 text-xs`}
           >
             <span className="uppercase tracking-wider whitespace-nowrap">{siteConfig.navigation.specialLink.label}</span>
             <Sparkles className="w-3.5 h-3.5 transition-transform group-hover:rotate-12" />
@@ -84,13 +83,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
 
           <button
             onClick={() => handleNavClick(siteConfig.navigation.specialLink.id)}
-            className="lg:hidden px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-[#F07B41] shadow-sm whitespace-nowrap"
+            className={`lg:hidden ${BTN_ACCENT} ${BTN_SM} whitespace-nowrap`}
           >
             Join
           </button>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl text-[#1C1817] hover:bg-[#FFFDF9] border border-[#EADBCE] focus:outline-none"
+            className={`lg:hidden p-2 rounded-xl text-[#1C1817] bg-white border-2 border-[#1C1817] shadow-[2px_2px_0_0_#1C1817] hover:bg-[#FDF8F1] ${FOCUS}`}
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -102,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            className="lg:hidden bg-[#FDF8F1] border-b border-[#EADBCE] px-6 shadow-xl overflow-hidden"
+            className="lg:hidden bg-[#FDF8F1] border-b-2 border-[#1C1817] px-6 overflow-hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -115,10 +114,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
                 <button
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
-                  className={`w-full text-left px-4 py-3 rounded-2xl text-base font-semibold transition-all ${
+                  className={`w-full text-left px-4 py-3 rounded-xl border-2 text-base font-bold transition-colors ${FOCUS} ${
                     isActive
-                      ? 'bg-[#B03A40] text-white'
-                      : 'text-[#1C1817] hover:bg-[#FFFDF9]'
+                      ? 'bg-[#B03A40] text-white border-[#1C1817] shadow-[3px_3px_0_0_#1C1817]'
+                      : 'bg-white text-[#1C1817] border-[#1C1817] hover:bg-[#FDF8F1]'
                   }`}
                 >
                   {link.label}
@@ -127,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
             })}
             <button
               onClick={() => handleNavClick(siteConfig.navigation.specialLink.id)}
-              className="w-full mt-2 text-center px-4 py-3 rounded-2xl text-base font-bold text-white bg-[#F07B41] shadow-md flex items-center justify-center gap-2"
+              className={`${BTN_ACCENT} mt-2 w-full px-4 py-3 text-base`}
             >
               <span>{siteConfig.navigation.specialLink.label}</span>
               <ArrowUpRight className="w-5 h-5" />

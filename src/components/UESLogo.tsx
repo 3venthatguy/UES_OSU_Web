@@ -34,7 +34,7 @@ export const UESLogo: React.FC<UESLogoProps> = ({
 
       {/* Clean Tagline beside logo mark */}
       {showText && size !== 'sm' && (
-        <div className="flex flex-col justify-center leading-tight border-l border-[#B03A40]/20 pl-2.5">
+        <div className="flex flex-col justify-center leading-tight border-l-2 border-[#1C1817] pl-2.5">
           <span className={`font-black tracking-tight ${dim.text} ${textColor}`}>
             Undergraduate Economics
           </span>
