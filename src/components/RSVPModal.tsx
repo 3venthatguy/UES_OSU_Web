@@ -114,7 +114,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
           </form>
         ) : (
           <div className="text-center py-6 space-y-4">
-            <div className="w-14 h-14 rounded-full border-2 border-[#1C1817] bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 

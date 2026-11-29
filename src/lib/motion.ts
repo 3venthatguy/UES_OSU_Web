@@ -78,16 +78,17 @@ export const PAGE_TRANSITION_MAX_MS = 700;
  * the page has settled — see the `RevealGate` consumer in HeroSection.
  *
  * These are deliberately *not* the `revealItem` scroll cadence. A scroll reveal
- * is one element answering the reader; this is four elements arriving in a
+ * is one element answering the reader; this is several elements arriving in a
  * fixed order, so the children carry explicit delays rather than a
  * `staggerChildren` count, and the beats overlap on purpose:
  *
  *   0.12s  container holds — the beat of empty page after the curtain
- *   0.18s  headline line 1 rises through its mask
- *   0.27s  headline line 2
- *   0.34s  globe starts growing from its bottom edge
- *   0.62s  subheading + buttons
- *   1.44s  globe finishes — a full half-second after everything else
+ *   0.12s  photo wipes up out of its bottom edge, settling from a slight zoom
+ *   0.28s  title line 1 rises through its mask
+ *   0.37s  title line 2
+ *   0.42s  globe starts growing in the right-hand column
+ *   0.62s  subtitle + buttons
+ *   1.52s  globe finishes — well after everything else has landed
  *
  * The globe's duration is the longest by a wide margin. It is still expanding
  * after the text has landed, and that overlap is what makes the sequence read
@@ -103,7 +104,33 @@ export const heroIntro = (reduce: boolean): Variants => ({
 });
 
 /**
- * One headline line, sliding up out of its own `overflow-hidden` mask.
+ * The hero photo's frame: a clip that opens from the bottom edge up.
+ *
+ * The `round` keeps the clip on the card radius, so the corners are already
+ * right while it is still opening. Paired with `heroPhotoZoom` on the element
+ * inside it.
+ */
+export const heroPhotoFrame = (reduce: boolean): Variants => ({
+  hidden: reduce
+    ? { clipPath: 'inset(0% 0% 0% 0% round 16px)' }
+    : { clipPath: 'inset(100% 0% 0% 0% round 16px)' },
+  visible: {
+    clipPath: 'inset(0% 0% 0% 0% round 16px)',
+    transition: reduce ? { duration: 0 } : { duration: 0.9, ease: EASE_OUT },
+  },
+});
+
+/** The photo itself, easing back from a slight push-in as the frame opens over it. */
+export const heroPhotoZoom = (reduce: boolean): Variants => ({
+  hidden: reduce ? { scale: 1 } : { scale: 1.08 },
+  visible: {
+    scale: 1,
+    transition: reduce ? { duration: 0 } : { duration: 1.2, ease: EASE_OUT },
+  },
+});
+
+/**
+ * One title line, sliding up out of its own `overflow-hidden` mask.
  *
  * `y: '100%'` is a percentage of the line's own height, so it starts exactly one
  * line-height below the mask's bottom edge and is therefore fully invisible at
@@ -115,26 +142,21 @@ export const heroHeadlineLine = (reduce: boolean): Variants => ({
     y: '0%',
     transition: reduce
       ? { duration: 0 }
-      : { duration: 0.7, ease: EASE_OUT, delay: 0.06 + index * 0.09 },
+      : { duration: 0.7, ease: EASE_OUT, delay: 0.16 + index * 0.09 },
   }),
 });
 
-/**
- * The 3D globe, growing from small.
- *
- * Paired with `transform-origin: 50% 100%` at the call site — that is what makes
- * it expand upward off its bottom edge rather than swelling about its centre.
- */
+/** The 3D globe, growing from small about its own centre. */
 export const heroGlobe = (reduce: boolean): Variants => ({
   hidden: reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.55 },
   visible: {
     opacity: 1,
     scale: 1,
-    transition: reduce ? { duration: 0 } : { duration: 1.1, ease: EASE_OUT, delay: 0.22 },
+    transition: reduce ? { duration: 0 } : { duration: 1.1, ease: EASE_OUT, delay: 0.3 },
   },
 });
 
-/** Subheading and action buttons — last in, once the headline has settled. */
+/** Subtitle and action buttons — last in, once the title has settled. */
 export const heroTail = (reduce: boolean): Variants => ({
   hidden: reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 },
   visible: {
@@ -147,6 +169,73 @@ export const heroTail = (reduce: boolean): Variants => ({
 /**
  * Longest the whole sequence can take, in ms — the failsafe that guarantees the
  * hero can never be stranded invisible if `onAnimationComplete` fails to fire.
- * Must stay above the slowest child (globe: 0.12 + 0.22 + 1.1 = 1.44s).
+ * Must stay above the slowest child (globe: 0.12 + 0.3 + 1.1 = 1.52s).
  */
-export const HERO_INTRO_MAX_MS = 1_800;
+export const HERO_INTRO_MAX_MS = 1_900;
+
+/* Region Card ---------------------------------------------------------------- */
+/**
+ * The region card's half of the open/close choreography. The other half — the
+ * camera dolly that makes room for it — runs in EarthModel's render loop on
+ * the ZOOM_* timings in src/lib/heroStage.ts. The two are timed against each
+ * other, not chained:
+ *
+ *   open    0ms     pin click: dolly-out starts (650ms), globe turns to face
+ *           300ms   card shell scales open from its top-centre point
+ *           420ms   card content fades up, once the shell is nearly full size
+ *   close   0ms     content and shell collapse back up into the top edge
+ *           140ms   dolly-in starts (520ms) — the globe grows back down
+ *                   through the space the card just vacated
+ *
+ * The shell's 300ms wait is what lets it unfold into space the globe is
+ * already vacating, rather than appearing on top of a still-large planet.
+ */
+
+/** When the shell starts opening, measured from the pin click. */
+const CARD_OPEN_DELAY = 0.3;
+
+/** Shell. Pair with `transform-origin: 50% 0%` at the call site. */
+export const regionCardShell = (reduce: boolean): Variants => ({
+  hidden: reduce
+    ? { opacity: 0, transition: { duration: 0.15 } }
+    : {
+        opacity: 0,
+        scale: 0.15,
+        transition: {
+          scale: { duration: 0.24, ease: [0.4, 0, 1, 1] },
+          // Fades out ahead of the collapse, so the content is never seen
+          // squashed on the way back in.
+          opacity: { duration: 0.16, ease: 'easeIn' },
+        },
+      },
+  visible: reduce
+    ? { opacity: 1, transition: { duration: 0.15 } }
+    : {
+        opacity: 1,
+        scale: 1,
+        transition: {
+          scale: { duration: 0.42, ease: EASE_OUT, delay: CARD_OPEN_DELAY },
+          opacity: { duration: 0.18, ease: 'easeOut', delay: CARD_OPEN_DELAY },
+        },
+      },
+});
+
+/**
+ * Card content. `custom` is true for the content that arrives *with* the shell
+ * — it waits for the shell to reach near full size — and false for a region
+ * swapped in while the card is already open, which only crossfades.
+ */
+export const regionCardContent = (reduce: boolean): Variants => ({
+  hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 6 },
+  visible: (withShell: boolean) => ({
+    opacity: 1,
+    y: 0,
+    transition: reduce
+      ? { duration: 0.12 }
+      : { duration: 0.22, ease: EASE_OUT, delay: withShell ? CARD_OPEN_DELAY + 0.12 : 0 },
+  }),
+  exit: {
+    opacity: 0,
+    transition: { duration: reduce ? 0.08 : 0.12, ease: 'easeIn' },
+  },
+});

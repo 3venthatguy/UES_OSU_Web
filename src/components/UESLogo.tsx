@@ -29,7 +29,7 @@ export const UESLogo: React.FC<UESLogoProps> = ({
       <img
         src={ASSETS.logo.jpeg}
         alt="UES Logo"
-        className={`${dim.imgSize} object-contain rounded-lg shrink-0 transition-transform duration-300 hover:scale-105 shadow-2xs`}
+        className={`${dim.imgSize} object-contain rounded-lg shrink-0 transition-transform duration-300 hover:scale-105`}
       />
 
       {/* Clean Tagline beside logo mark */}

@@ -52,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         </div>
 
         {/* Center: Navigation Links floating bento pill */}
-        <nav className="hidden lg:flex shrink-0 items-center gap-1 bg-white backdrop-blur-md border-2 border-[#1C1817] rounded-full px-3 py-1.5 shadow-[3px_3px_0_0_#1C1817]">
+        <nav className="hidden lg:flex shrink-0 items-center gap-1 bg-white backdrop-blur-md rounded-full px-3 py-1.5">
           {siteConfig.navigation.centerLinks.map((link) => {
             const isActive = activeSection === link.id;
             return (
@@ -61,8 +61,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
                 onClick={() => handleNavClick(link.id)}
                 className={`px-3.5 xl:px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors duration-200 ${FOCUS} ${
                   isActive
-                    ? 'bg-[#B03A40] text-white border-2 border-[#1C1817] shadow-[2px_2px_0_0_#1C1817]'
-                    : 'border-2 border-transparent text-[#524B47] hover:text-[#2D0A0C] hover:bg-[#FDF8F1]'
+                    ? 'bg-[#B03A40] text-white'
+                    : 'text-[#524B47] hover:text-[#2D0A0C] hover:bg-[#FDF8F1]'
                 }`}
               >
                 {link.label}
@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
           </button>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`lg:hidden p-2 rounded-xl text-[#1C1817] bg-white border-2 border-[#1C1817] shadow-[2px_2px_0_0_#1C1817] hover:bg-[#FDF8F1] ${FOCUS}`}
+            className={`lg:hidden p-2 rounded-xl text-[#1C1817] bg-white hover:bg-[#FDF8F1] ${FOCUS}`}
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -114,10 +114,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
                 <button
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
-                  className={`w-full text-left px-4 py-3 rounded-xl border-2 text-base font-bold transition-colors ${FOCUS} ${
+                  className={`w-full text-left px-4 py-3 rounded-xl text-base font-bold transition-colors ${FOCUS} ${
                     isActive
-                      ? 'bg-[#B03A40] text-white border-[#1C1817] shadow-[3px_3px_0_0_#1C1817]'
-                      : 'bg-white text-[#1C1817] border-[#1C1817] hover:bg-[#FDF8F1]'
+                      ? 'bg-[#B03A40] text-white'
+                      : 'bg-white text-[#1C1817] hover:bg-[#F3E9DC]'
                   }`}
                 >
                   {link.label}

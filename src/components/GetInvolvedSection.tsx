@@ -49,7 +49,7 @@ export const GetInvolvedSection: React.FC = () => {
   };
 
   return (
-    <section id="get-involved" className="py-20 bg-[#FDF8F1] border-t-2 border-[#1C1817]">
+    <section id="get-involved" className="pt-12 sm:pt-16 pb-20 bg-[#FDF8F1]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Section Header */}
@@ -94,7 +94,7 @@ export const GetInvolvedSection: React.FC = () => {
               </li>
             </ul>
 
-            <div className="bg-[#FDF8F1] p-4 rounded-xl border-2 border-[#1C1817] text-xs text-[#605753] space-y-1">
+            <div className="bg-[#FDF8F1] p-4 rounded-xl text-xs text-[#605753] space-y-1">
               <div className="font-bold text-[#2D0A0C]">Zero Membership Fees</div>
               <p>General society membership is 100% free for all university students.</p>
             </div>
@@ -226,7 +226,7 @@ export const GetInvolvedSection: React.FC = () => {
               </form>
             ) : (
               <div className="text-center py-12 space-y-4">
-                <div className="w-16 h-16 rounded-full border-2 border-[#1C1817] bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
+                <div className="w-16 h-16 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
                 <h3 className="text-2xl font-black text-[#2D0A0C]">Application Received!</h3>
@@ -260,7 +260,7 @@ export const GetInvolvedSection: React.FC = () => {
                 <button
                   key={cat}
                   onClick={() => setSelectedFaqCat(cat)}
-                  className={`px-3.5 py-1.5 rounded-full border-2 border-[#1C1817] text-xs font-bold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
                     selectedFaqCat === cat
                       ? 'bg-[#B03A40] text-white'
                       : 'bg-white text-[#524B47] hover:bg-[#FDF8F1]'

@@ -14,9 +14,9 @@ There is no formal design-token file and no `tailwind.config.js` theme extension
 | Light accent / highlight text on dark red | `#FFD3B5` | Small labels on red/gradient backgrounds |
 | Background (cream) | `#FDF8F1` | Page background, light section backgrounds |
 | Card surface (near-white) | `#FFFDF9` | Modal backgrounds, floating overlay cards |
-| Border (tan/cream) | `#EADBCE` | Retired — every border is now ink `#1C1817`. Kept here only so the value is recognisable in old diffs |
+| Sand (neutral fill) | `#F3E9DC` / hover `#EADBCE` | Neutral buttons, icon buttons, progress tracks — a fill that reads on both cream and white |
 | Heading text (near-black/maroon-black) | `#1C1817` / `#2D0A0C` | Body base text (`#1C1817`) vs. large headings (`#2D0A0C`) — both dark, used somewhat interchangeably per component |
-| Ink (outline / extrusion) | `#1C1817` | Every border and every hard offset shadow — the same near-black as body text, reused as the outline colour |
+| Ink (rules / focus) | `#1C1817` | Section and in-card divider rules, focus rings — the same near-black as body text |
 | Body text (warm gray) | `#524B47` | Paragraph/description text |
 | Muted text (lighter warm gray) | `#605753` | Secondary/meta text, timestamps, small labels |
 | Footer background (near-black) | `#1C1817` | Footer section only |
@@ -52,37 +52,36 @@ If the Earth ever needs re-grading, the only levers are:
 
 ## Layout pattern: "bento grid"
 
-The dominant layout idiom throughout the site (explicitly named "Bento" in code comments, e.g. `HeroSection.tsx:67`, `App.tsx:49`) is a `grid grid-cols-1 md:grid-cols-12` (or similar) container of independently-bordered, rounded, padded cards (`rounded-3xl`, `border`, `shadow-xs`), each spanning a subset of columns (`md:col-span-5`, `md:col-span-4`, etc.) to create an asymmetric magazine-style mosaic rather than a uniform grid. New sections/cards should follow this pattern for visual consistency:
+The dominant layout idiom throughout the site (explicitly named "Bento" in code comments, e.g. `HeroSection.tsx:67`, `App.tsx:49`) is a `grid grid-cols-1 md:grid-cols-12` (or similar) container of independent, rounded, padded flat cards (white fill on the cream page, no stroke or shadow), each spanning a subset of columns (`md:col-span-5`, `md:col-span-4`, etc.) to create an asymmetric magazine-style mosaic rather than a uniform grid. New sections/cards should follow this pattern for visual consistency:
 
-- Card shell: `` className={`${CARD} p-6 sm:p-8`} `` — never a hand-written border/shadow string. Clickable cards take `CARD_INTERACTIVE`; a card that brings its own background takes `CARD_FRAME_INTERACTIVE`.
+- Card shell: `` className={`${CARD} p-6 sm:p-8`} `` — never a hand-written class string. Clickable cards take `CARD_INTERACTIVE`; a card that brings its own background takes `CARD_FRAME_INTERACTIVE`.
 - "Solid accent" variant card (used sparingly for emphasis, e.g. hero's resources teaser, case comp's 1st place prize): `CARD_FRAME` plus `bg-[#B03A40]` and white text instead of the plain light variant.
 - Section wrapper convention: `py-20`, alternating `bg-[#FDF8F1]` and `bg-white/50` between adjacent sections, `border-t-2 border-[#1C1817]` at the top of each — the black rule between sections is part of the look.
 - Section header convention: a small uppercase "eyebrow" label in `#F07B41`, then a large `font-black` heading in `#2D0A0C`, then a `#524B47` descriptive paragraph — repeated verbatim across `AboutSection`, `CaseCompSection`, `EventsSection`, `ResourcesSection`, `GetInvolvedSection`.
 
 ## Surfaces (`src/lib/styles.ts`)
 
-Every outlined surface is a black `border-2 border-[#1C1817]` plus a hard offset shadow — the **extrusion** — that deepens up-left on hover and collapses under a press. The ramps:
+Surfaces are **flat**: no outline stroke and no drop shadow on any card, button, pill, input, modal or panel. Separation comes from fill alone — white cards on the cream page, cream (`#FDF8F1`) inset panels and inputs inside white cards, sand (`#F3E9DC`) neutral buttons. Modals rely on their dimmed backdrop. Do not reintroduce `border-2` outlines or `shadow-*` on surfaces; directional divider rules (`border-t-2` / `border-b-2`) between sections and inside cards are kept.
 
-| Surface | Rest | Hover | Press |
-|---|---|---|---|
-| Card (`CARD_INTERACTIVE`) | `4px 4px` | `8px 8px`, steps up-left 2px | `2px 2px`, steps down-right 2px |
-| Button (`BTN_BASE` + variant + size) | `3px 3px` | `5px 5px` | `1px 1px` |
-| Modal (`MODAL`) | `8px 8px` | — | — |
-| Pill (`PILL`) | outline only | — | — |
+| Surface | Hover | Press |
+|---|---|---|
+| Card (`CARD_INTERACTIVE`) | steps up 4px | settles back |
+| Button (`BTN_BASE` + variant + size) | background darkens | steps down 1px |
+| Modal (`MODAL`), Pill (`PILL`) | — | — |
 
 Three rules, all of which have already caused bugs once:
 
 1. **Class names must be complete literal strings** in `styles.ts`. Tailwind scans the file; a name assembled at runtime generates no CSS.
 2. **One owner per property.** A constant that sets `bg-*`/`text-*`/`rounded-*`/padding and a call site that also sets it resolve by *stylesheet* order, not by their order in the class attribute — the override can silently lose. That is why `PILL` carries no colour and `BTN_BASE` no size: the call site names them. A one-off size takes `BTN_BASE` plus its own padding rather than a size constant.
-3. **The hover uses `translate`, not `transform`** — Framer writes inline `transform` on every motion element, so the two must not share a property. Both still make the element a containing block for `position: fixed` descendants, so the interactive variants go on leaf cards and buttons only, never on a section wrapper or anything containing a modal, the navbar, or `RegionSheet`.
+3. **The hover uses `translate`, not `transform`** — Framer writes inline `transform` on every motion element, so the two must not share a property. Both still make the element a containing block for `position: fixed` descendants, so the interactive variants go on leaf cards and buttons only, never on a section wrapper or anything containing a modal, the navbar, or `RegionCard`.
 
-Cards Framer already animates (the officer grid) take `CARD_MOTION`, which contributes the extrusion and no movement.
+Cards Framer already animates (the officer grid) take `CARD_MOTION`, which is the plain card with no CSS movement.
 
-On the dark footer a black extrusion is invisible, so `CARD_ON_DARK` is a cream outline with no shadow and `BTN_ON_DARK` carries the extrusion in cream.
+On the dark footer, `CARD_ON_DARK` is a lifted `#25201E` fill and `BTN_ON_DARK` is shape and interaction only; the call site supplies the colour.
 
 ## Border radius scale
 
-`rounded-xl` for buttons/inputs/inset panels, `rounded-2xl` for cards and modals, `rounded-full` for pills/badges/avatars/nav. `rounded-3xl` is no longer used — the outlined look wants tighter corners.
+`rounded-xl` for buttons/inputs/inset panels, `rounded-2xl` for cards and modals, `rounded-full` for pills/badges/avatars/nav. `rounded-3xl` is not used.
 
 ## Iconography
 
@@ -94,12 +93,13 @@ Standard Tailwind breakpoints (`sm`, `md`, `lg`, `xl`) used throughout, no custo
 
 ## Motion
 
-Hover and press states come from the surface constants in `src/lib/styles.ts` (the extrusion ramp above) — not from per-site `hover:`/`active:` strings, and no longer from `active:scale-95`, which the press-in shadow replaces. Everything with choreography uses `motion`:
+Hover and press states come from the surface constants in `src/lib/styles.ts` (the hover/press table above) — not from per-site `hover:`/`active:` strings, and not from `active:scale-95`. Everything with choreography uses `motion`:
 
-- **Scroll reveals** — `<Reveal>` / `<Reveal stagger>` + `<RevealItem>` from `src/components/Reveal.tsx`. A block fades up 28px once its midpoint crosses 85% of viewport height; cards inside a staggered grid follow 60ms apart. Shared variants live in `src/lib/motion.ts`, the trigger in `src/lib/useReveal.ts`.
+- **Scroll reveals** — `<Reveal>` / `<Reveal stagger>` + `<RevealItem>` from `src/components/Reveal.tsx`. A block fades up 28px once its top edge crosses 92% of viewport height (so everything in the first screenful reveals together on page entry); cards inside a staggered grid follow 60ms apart. Shared variants live in `src/lib/motion.ts`, the trigger in `src/lib/useReveal.ts`.
 - **Page transitions** — `AnimatePresence mode="wait"` in `App.tsx`. Direction comes from `siteConfig.navigation` order: a later tab enters from the right, an earlier one from the left.
 - **Modals and the mobile drawer** — each owns an internal `AnimatePresence`, so they animate both in and out.
-- **The hero's region sheet** — `RegionSheet.tsx` slides up from the bottom of the globe card and is swipe-dismissible via `useDragControls`; from `xl:` it is instead a pair of cards that expand out of the centre of the globe to either side of it. It is *not* a modal: no backdrop, no scroll lock, and it is positioned `absolute` inside the globe card rather than `fixed` (see [KNOWN_ISSUES_AND_TECH_DEBT.md](./KNOWN_ISSUES_AND_TECH_DEBT.md) on transforms and containing blocks).
+- **The hero's region card** — `RegionCard.tsx` scales open from its top-centre point beneath the globe while `EarthModel` dollies its camera out to make room, and collapses back into that point on close; picking another pin while it is open only crossfades its content. It is *not* a modal: no backdrop, no scroll lock, and it is positioned `absolute` inside the globe stage rather than `fixed` (see [KNOWN_ISSUES_AND_TECH_DEBT.md](./KNOWN_ISSUES_AND_TECH_DEBT.md) on transforms and containing blocks).
+- **Club photos** — always through `<Photo>` and the `BROLL` registry (`src/assets/broll.ts`), which carries each photo's alt text and focal point. Photos are flat surfaces like cards: the card radius, no stroke, no shadow.
 
 Timings and easing belong in `src/lib/motion.ts`, not inline. Every variant collapses to zero duration and zero offset under `useReducedMotion()`.
 

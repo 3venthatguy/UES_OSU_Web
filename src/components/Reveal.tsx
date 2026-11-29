@@ -34,7 +34,7 @@ export const RevealGate = createContext(true);
  *
  * Exported because HeroSection's launch sequence scales the globe wrapper and
  * needs exactly the same cleanup — that wrapper is the one element on the page
- * whose descendants (RegionSheet) would be positioned against it if a stray
+ * whose descendants (RegionCard) would be positioned against it if a stray
  * `scale(1)` were left behind.
  */
 export function useSettleTransform<T extends HTMLElement>(ref: React.RefObject<T | null>) {

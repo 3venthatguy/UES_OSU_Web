@@ -84,6 +84,15 @@ export interface Officer {
   committee: string;
 }
 
+/** A former executive board member, listed in the About section's collapsible alumni list. */
+export interface PastOfficer {
+  name: string;
+  /** Active year(s), free text — "2023–2024", "'24", whatever reads best. */
+  years: string;
+  /** Full URL; empty string hides the link. */
+  linkedin: string;
+}
+
 export interface EventItem {
   id: string;
   title: string;

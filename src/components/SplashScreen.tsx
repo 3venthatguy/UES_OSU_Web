@@ -292,7 +292,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinished }) => {
           />
         </svg>
 
-        <div className="absolute flex h-[88px] w-[88px] items-center justify-center rounded-2xl border-2 border-[#1C1817] bg-white shadow-[4px_4px_0_0_#1C1817]">
+        <div className="absolute flex h-[88px] w-[88px] items-center justify-center rounded-2xl bg-white">
           <img src={ASSETS.logo.jpeg} alt="" width={56} height={56} className="h-[56px] w-[56px] object-contain" />
         </div>
       </div>
@@ -307,7 +307,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinished }) => {
       {/* Progress Bar + Percentage */}
       <div className="ues-splash-fade mt-6 flex w-[220px] max-w-full flex-col items-center gap-2">
         <div
-          className="h-2 w-full overflow-hidden rounded-full border-2 border-[#FDF8F1] bg-[#FDF8F1]/20"
+          className="h-2 w-full overflow-hidden rounded-full bg-[#FDF8F1]/20"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -337,14 +337,14 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinished }) => {
           {errored && (
             <button
               onClick={() => window.location.reload()}
-              className="rounded-full border-2 border-[#FDF8F1] bg-[#FDF8F1] px-4 py-2 text-xs font-bold text-[#B03A40] shadow-[3px_3px_0_0_#FFFDF9] transition-[box-shadow,translate] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_#FFFDF9]"
+              className="rounded-full bg-[#FDF8F1] px-4 py-2 text-xs font-bold text-[#B03A40] transition-colors hover:bg-white"
             >
               Retry
             </button>
           )}
           <button
             onClick={() => setSkipped(true)}
-            className="rounded-full border-2 border-[#FDF8F1] px-4 py-2 text-xs font-bold text-[#FDF8F1] transition-colors hover:bg-[#FDF8F1]/10"
+            className="rounded-full bg-[#FDF8F1]/15 px-4 py-2 text-xs font-bold text-[#FDF8F1] transition-colors hover:bg-[#FDF8F1]/25"
           >
             Continue anyway
           </button>

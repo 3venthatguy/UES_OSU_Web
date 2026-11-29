@@ -13,8 +13,8 @@ import { Reveal, RevealButton, RevealGate } from './components/Reveal';
 import { pageVariants, PAGE_TRANSITION_MAX_MS } from './lib/motion';
 import { useSmoothScroll, scrollToTop } from './lib/smoothScroll';
 import siteConfig from './data/siteConfig.json';
-import { ArrowRight, ChevronRight, Home, Users, Trophy, Calendar, BookOpen, UserPlus } from 'lucide-react';
-import { BTN_NEUTRAL, BTN_SM, CARD_FRAME_INTERACTIVE, CARD_INTERACTIVE } from './lib/styles';
+import { ArrowRight, Users, Trophy, Calendar, BookOpen, UserPlus } from 'lucide-react';
+import { CARD_FRAME_INTERACTIVE, CARD_INTERACTIVE } from './lib/styles';
 
 /**
  * Slide direction is derived from this order, so it can never drift from what
@@ -29,13 +29,13 @@ const PAGE_ORDER = [
   ]),
 ];
 
-/** Breadcrumb label + section component for every page except the hero hub. */
-const PAGES: Record<string, { label: string; Section: React.FC }> = {
-  about: { label: 'About Leadership', Section: AboutSection },
-  'case-comp': { label: 'Case Competition', Section: CaseCompSection },
-  events: { label: 'Events & Workshops', Section: EventsSection },
-  resources: { label: 'Resources & Simulator', Section: ResourcesSection },
-  'get-involved': { label: 'Get Involved', Section: GetInvolvedSection },
+/** Section component for every page except the hero hub. */
+const PAGES: Record<string, React.FC> = {
+  about: AboutSection,
+  'case-comp': CaseCompSection,
+  events: EventsSection,
+  resources: ResourcesSection,
+  'get-involved': GetInvolvedSection,
 };
 
 /** Hub cards on the home page. The Get Involved card is styled separately below. */
@@ -87,27 +87,6 @@ function useAlwaysStartAtHome() {
   }, []);
 }
 
-/** Breadcrumb bar shared by every non-hero page. */
-const PageShell: React.FC<{
-  label: string;
-  onNavigate: (id: string) => void;
-  children: React.ReactNode;
-}> = ({ label, onNavigate, children }) => (
-  <div>
-    <div className="bg-white border-b-2 border-[#1C1817] py-8 px-4 sm:px-8">
-      <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs font-bold text-[#605753]">
-        <button onClick={() => onNavigate('hero')} className={`${BTN_NEUTRAL} ${BTN_SM}`}>
-          <Home className="w-3.5 h-3.5" />
-          <span>Home</span>
-        </button>
-        <ChevronRight className="w-3.5 h-3.5 text-[#B03A40]" />
-        <span className="text-[#B03A40]">{label}</span>
-      </div>
-    </div>
-    {children}
-  </div>
-);
-
 const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }) => (
   <div className="space-y-12 pb-12">
     <HeroSection onNavigate={onNavigate} />
@@ -130,7 +109,7 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
             onClick={() => onNavigate(id)}
             className={`${CARD_INTERACTIVE} p-6 text-left space-y-4 group`}
           >
-            <div className={`w-10 h-10 rounded-xl border-2 border-[#1C1817] ${iconClass} flex items-center justify-center`}>
+            <div className={`w-10 h-10 rounded-xl ${iconClass} flex items-center justify-center`}>
               <Icon className="w-5 h-5" />
             </div>
             <div>
@@ -148,7 +127,7 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
           onClick={() => onNavigate('get-involved')}
           className={`${CARD_FRAME_INTERACTIVE} bg-[#B03A40] hover:bg-[#8e202b] text-white p-6 text-left space-y-4 group sm:col-span-2 lg:col-span-2`}
         >
-          <div className="w-10 h-10 rounded-xl border-2 border-[#1C1817] bg-white/10 flex items-center justify-center text-white">
+          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white">
             <UserPlus className="w-5 h-5" />
           </div>
           <div className="flex items-end justify-between">
@@ -234,7 +213,7 @@ export default function App() {
     setPageEntered(true);
   }, []);
 
-  const page = PAGES[currentPage];
+  const Page = PAGES[currentPage];
 
   return (
     <>
@@ -277,10 +256,8 @@ export default function App() {
                 exit="exit"
                 onAnimationComplete={handlePageSettled}
               >
-                {page ? (
-                  <PageShell label={page.label} onNavigate={handleNavigate}>
-                    <page.Section />
-                  </PageShell>
+                {Page ? (
+                  <Page />
                 ) : (
                   <HomePage onNavigate={handleNavigate} />
                 )}

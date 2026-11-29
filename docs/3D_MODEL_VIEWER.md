@@ -6,7 +6,7 @@ The hero Earth is **an authored `.glb`, loaded at runtime**. It is the hero's on
 
 ## Where it's used
 
-Mounted once, inside `HeroSection.tsx` (`<EarthModel />`, no props). It is the visual centerpiece of the landing page, layered in front of the giant background wordmark.
+Mounted once, inside `HeroSection.tsx` (`<EarthModel />`, no props), filling the **globe stage** — the fixed-height right-hand column of the landing hero (`STAGE_CLASS` in `src/lib/heroStage.ts`). The canvas bleeds a little past the stage on both sides (`-inset-x-4 lg:-inset-x-10`) so the outermost cloud puffs are not sliced off at the column edge.
 
 ## The asset
 
@@ -71,6 +71,24 @@ After load the model is centred on the origin — **not** rested on `y = 0`, sin
 `fitDistance(radius, fov, aspect, fill)` then returns the distance at which the model fills `fill` of the tighter view half-angle. **This must be recomputed on resize, not just the aspect** — which half-angle binds flips with aspect ratio: a desktop box is vertically bound, a 375 px phone box is horizontally bound and has to pull back roughly a third further. A hardcoded camera position crops the globe left and right on mobile.
 
 `CAMERA_FILL` is 0.82. It's under 1 because the bounding box is measured in the **rest pose** — the planes and cloud puffs orbit outward from there, and the slack absorbs their excursion. (The procedural predecessor used 0.72, but only to clear an info card and control bar that no longer exist.)
+
+`REST_FIT_RADIUS_FRACTION` (0.8) is the share of `MODEL_RADIUS` that resting framing fits. The stage is a narrow column, and fitting the whole rest-pose bounds into its width drew the planet barely larger than the dollied-out view, so opening a card only slid the globe up instead of visibly pulling away from it. At 0.8 the planet is the subject and the outermost puffs just reach the (bled) canvas edges.
+
+**Resizes are observed on the mount node** (`ResizeObserver`), not the window: the stage is a grid cell, and its size can change at a breakpoint without the window resizing in a way that matters.
+
+### Camera dolly for the region card
+
+Clicking a pin dollies the camera out so the globe shrinks and rises into the top of the stage, leaving the bottom free for `RegionCard`. Closing dollies it back. It is a **real camera move plus a projection view offset**, not a CSS scale on the canvas:
+
+- The canvas stays at native resolution the whole way.
+- Every screen-space query — `pinAt()`, `__pinScreen`, `__dirAt` — goes through `camera.project`/`unproject`, which already include the view offset, so they need no extra bookkeeping while zoomed.
+
+Two framings, eased between by a `zoomT` the loop owns (React only sets `zoomTargetRef` to 0 or 1):
+
+- **Rest:** `fitDistance(MODEL_RADIUS × REST_FIT_RADIUS_FRACTION, …, CAMERA_FILL)`.
+- **Zoomed:** the free zone is `stageH − cardH − STAGE_GAP_PX`, where `cardH` is **measured** from an invisible, always-mounted slot carrying `CARD_SLOT_CLASS` — the card's height is stated once, in that class. The target on-screen radius is `min(zone, width) × ZOOM_FILL / 2`; a sphere of radius `R` at distance `d` subtends `asin(R/d)`, so `d = R / sin(atan(r · tan(vHalf) / (h/2)))`, with `R = MODEL_RADIUS × ZOOM_FIT_RADIUS_FRACTION` (the planet, its pins and inner clouds — the aircraft may swing past the zone and behind the card). `camera.setViewOffset(w, h, 0, offY, w, h)` with `offY = h/2 − zone/2` then lifts the globe's centre to the middle of the zone. `clearViewOffset()` at exactly rest.
+
+Each change of target starts a new **leg** from wherever the dolly is, so reversing mid-flight is smooth. Out: immediate, `ZOOM_OUT_MS`, ease-out. In: waits `ZOOM_IN_DELAY_MS` for the card to collapse, then `ZOOM_IN_MS` ease-in-out so the globe does not lurch into the space the card only just left. Framing is re-measured per leg as well as on resize, since the card's height is breakpoint-driven. Auto-spin resumes only once `zoomT` is back at exactly 0. The pin hit radius is interpolated from 30 px to 20 px with the dolly, because neighbouring pins sit much closer together on the small globe. Reduced motion snaps the dolly, like the focus turn.
 
 **Frustum culling is disabled on every mesh.** Baked node animation swings the planes and cloud puffs well outside the bounding volumes they were authored with, and the whale tails are skinned — both make Three cull meshes that are actually on screen. The model is small and always fully in frame, so culling buys nothing here.
 

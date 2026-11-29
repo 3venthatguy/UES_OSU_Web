@@ -42,6 +42,10 @@ Consumed by: `AboutSection.tsx`.
 - Every optional field renders only when non-empty, so incomplete entries degrade cleanly: empty `majors`/`minors` arrays and an empty `year` drop their line entirely, and an empty `email`/`linkedin`/`instagram` hides that button.
 - Several entries still carry `"TODO — …"` placeholders for `title`, `year`, `majors`, and `bio`. **Replace before this is treated as production-accurate.**
 - `committee` values render as a pill on the card and in the expanded panel. The committee filter pills were removed from `AboutSection`, so this set is now free-form.
+- `previous: PastOfficer[]` (`types.ts`): `{name, years, linkedin}` for former executive members, listed in the collapsible "Previous Executive Members" dropdown under the officer grid. `years` is free text (`"2023–2024"`, `"'24"`). An empty `linkedin` hides that row's link. **An empty `previous` array hides the dropdown entirely**, so leave it as `[]` until there's real data. Example entry:
+  ```json
+  { "name": "Jane Doe", "years": "2023–2024", "linkedin": "https://www.linkedin.com/in/janedoe/" }
+  ```
 
 ---
 
@@ -94,7 +98,7 @@ Consumed by: `GetInvolvedSection.tsx`.
 
 ## `economicRegions.json` → `EconomicRegionsFile`
 
-Consumed by: `EarthModel.tsx` (pin placement) and `RegionSheet.tsx` (everything else).
+Consumed by: `EarthModel.tsx` (pin placement) and `RegionCard.tsx` (everything else).
 
 This file is **not editorial copy like the rest of this directory**. It has three parts with very different rules.
 

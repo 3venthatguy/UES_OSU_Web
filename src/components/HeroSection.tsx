@@ -3,18 +3,28 @@ import { motion, useReducedMotion } from 'motion/react';
 import { EarthModel } from './EarthModel';
 import { Trophy, Calendar, ArrowRight } from 'lucide-react';
 import siteConfig from '../data/siteConfig.json';
-import { BTN_BASE, BTN_LG, BTN_NEUTRAL, BTN_PRIMARY, BTN_SM, CARD, CARD_FRAME } from '../lib/styles';
+import { BTN_BASE, BTN_MD, BTN_NEUTRAL, BTN_PRIMARY, BTN_SM, CARD, CARD_FRAME } from '../lib/styles';
 import { Reveal, RevealItem, RevealGate, useSettleTransform } from './Reveal';
 import {
   heroGlobe,
   heroHeadlineLine,
   heroIntro,
+  heroPhotoFrame,
+  heroPhotoZoom,
   heroTail,
   HERO_INTRO_MAX_MS,
 } from '../lib/motion';
+import { Photo } from './Photo';
+import { BROLL } from '../assets/broll';
+import { HERO_ROW_CLASS, STAGE_CLASS } from '../lib/heroStage';
 
 /**
  * Landing hero, and the launch sequence that introduces it.
+ *
+ * Two columns from lg up: a club photo with the title, subtitle and calls to
+ * action on the left, and the globe stage on the right — the 3D Earth, and the
+ * region card that opens beneath it when a pin is clicked (EarthModel and
+ * RegionCard own that interaction). Below lg the columns stack, photo first.
  *
  * The splash is an overlay rather than a gate (see the header comment in
  * SplashScreen.tsx), so this section is fully mounted and painted — model
@@ -23,12 +33,12 @@ import {
  * clips away, which is the one thing an arrival animation is supposed to avoid.
  *
  * So the top block holds itself back until `RevealGate` opens, then plays once:
- * badge, the two headline lines rising out of their masks a beat apart, the
- * globe growing up off its bottom edge, and finally the subheading and buttons.
- * The globe's beat is by far the longest and deliberately overruns the others —
- * it is still expanding after the text has landed, which is what makes the five
- * elements read as one movement instead of a queue. Timings live in
- * src/lib/motion.ts.
+ * the photo wipes up out of its bottom edge, the two title lines rise out of
+ * their masks, the globe grows in the right-hand column, and finally the
+ * subtitle and buttons. The globe's beat is by far the longest and deliberately
+ * overruns the others — it is still expanding after the text has landed, which
+ * is what makes the elements read as one movement instead of a queue. Timings
+ * live in src/lib/motion.ts.
  */
 
 const HEADLINE_LINES = siteConfig.hero.headline_lines;
@@ -81,11 +91,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
     return () => window.clearTimeout(timer);
   }, [play, settled]);
 
-  // The section's top padding is deliberately short: with the badge gone the
-  // headline is the first thing in the hero, and it should sit close under the
-  // navbar rather than floating in the middle of the fold.
   return (
-    <section id="hero" className="relative pt-14 sm:pt-16 md:pt-20 pb-16 bg-[#FDF8F1] overflow-hidden">
+    <section id="hero" className="relative pt-10 sm:pt-12 lg:pt-14 pb-16 bg-[#FDF8F1] overflow-hidden">
       {/* Background Decorative Soft Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#B03A400A_1px,transparent_1px),linear-gradient(to_bottom,#B03A400A_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
@@ -105,128 +112,117 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           animate={play ? 'visible' : 'hidden'}
           variants={heroIntro(reduce)}
           onAnimationComplete={handleIntroComplete}
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 ${HERO_ROW_CLASS}`}
         >
-          {/* Core Stack: Two-Line Display Headline + 3D Model Overlapping It */}
-          <div className="relative flex flex-col items-center">
-
+          {/* Left column: photo, title, subtitle, calls to action. From lg it
+              fills the row's height, and the photo takes whatever the text
+              leaves — so on a short screen the photo crops wider rather than
+              pushing the buttons below the fold. */}
+          <div className="lg:col-span-6 xl:col-span-7 flex flex-col gap-7 lg:min-h-0">
             {/*
-              Display Headline.
-
-              Each line is its own `overflow-hidden` mask with the text sitting
-              one full line-height below it at rest, so it rises into view out of
-              an edge that is never drawn — the move the reference clip makes,
-              and the reason a plain fade would not do.
-
-              Two constraints hold the type here:
-
-               - `leading-[1.05]` is the tightest this can go. The mask clips to
-                 the line box, and at a line-height below 1 the caps of a black
-                 weight overshoot that box and get shaved off along the top.
-               - The size is a clamp, not a breakpoint ladder, because the
-                 binding constraint is the *longer line* fitting the container on
-                 one line at every width in between — a ladder only pins five of
-                 those widths and lets the line wrap between them, which would
-                 quietly turn this into a three-line headline. The vw term keeps
-                 "Fostering Tomorrow's" whole from ~300px up; 6rem caps it once
-                 the container stops growing at max-w-7xl. If the copy is ever
-                 lengthened and a line wraps, 6.5vw is the number to lower.
-
-              `pointer-events-none` matters — the globe is drawn over the lower
-              part of this heading, and without it the text would swallow drags
-              aimed at the overlapping strip of canvas.
+              The photo. The outer element owns the clip that wipes it open
+              from the bottom edge; the inner one eases back from a slight
+              push-in underneath that clip. Above the fold, so it loads at high
+              priority — it is the largest thing in the first viewport.
             */}
-            <h1 className="relative z-0 text-center px-2 max-w-6xl mx-auto pointer-events-none select-none font-sans font-black uppercase tracking-tight leading-[1.05] text-[clamp(1.375rem,6.5vw,6rem)] text-[#B03A40]">
-              {HEADLINE_LINES.map((line, index) => (
-                <span key={line} className="block overflow-hidden">
-                  <motion.span
-                    className="block"
-                    custom={index}
-                    variants={heroHeadlineLine(reduce)}
+            <motion.div variants={heroPhotoFrame(reduce)} className="lg:flex-1 lg:min-h-0">
+              <motion.div variants={heroPhotoZoom(reduce)} className="lg:h-full">
+                <Photo
+                  photo={BROLL.panelRealTalk}
+                  priority
+                  className="w-full aspect-[4/3] lg:aspect-auto lg:h-full"
+                />
+              </motion.div>
+            </motion.div>
+
+            <div className="space-y-5 shrink-0">
+              {/*
+                Title. Each line is its own `overflow-hidden` mask with the
+                text sitting one full line-height below it at rest, so it rises
+                into view out of an edge that is never drawn.
+
+                `leading-[1.05]` is the tightest this can go: the mask clips to
+                the line box, and below a line-height of 1 the caps of a black
+                weight overshoot it and get shaved off along the top.
+
+                The size tracks the *column*, not the page, so that "Fostering
+                Tomorrow's" — the longer line — stays on one line at every
+                width: the full content width while the columns are stacked,
+                about 45% of the viewport once they sit side by side at lg.
+              */}
+              <h1 className="font-sans font-black uppercase tracking-tight leading-[1.05] text-[clamp(1.75rem,7vw,3.25rem)] lg:text-[clamp(1.75rem,3.5vw,3.1rem)] text-[#B03A40]">
+                {HEADLINE_LINES.map((line, index) => (
+                  <span key={line} className="block overflow-hidden">
+                    <motion.span
+                      className="block"
+                      custom={index}
+                      variants={heroHeadlineLine(reduce)}
+                    >
+                      {line}
+                    </motion.span>
+                  </span>
+                ))}
+              </h1>
+
+              {/* Subtitle beside the buttons from xl, stacked above them below that. */}
+              <motion.div
+                variants={heroTail(reduce)}
+                className="flex flex-col xl:flex-row xl:items-center gap-6"
+              >
+                <p className="flex-1 text-base sm:text-lg font-medium text-[#524B47] leading-relaxed">
+                  {siteConfig.hero.subheading}
+                </p>
+
+                <div className="flex flex-wrap xl:flex-col xl:items-stretch gap-3 shrink-0">
+                  <button
+                    onClick={() => onNavigate('case-comp')}
+                    className={`${BTN_PRIMARY} ${BTN_MD}`}
                   >
-                    {line}
-                  </motion.span>
-                </span>
-              ))}
-            </h1>
+                    <Trophy className="w-4 h-4 text-[#F07B41]" />
+                    <span>2026 Case Comp ($10k)</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
 
-            {/*
-              Interactive 3D Earth Canvas.
-
-              Drawn *over* the headline (`z-10` against the h1's `z-0`) and
-              pulled up hard enough that the top of the globe crosses the second
-              line — the planet passing in front of the wordmark, the way the
-              reference clip lets the machine cover the bottom of its own.
-
-              The negative margin has to clear the canvas's own dead space
-              before any overlap begins: the box is 520/600/680px tall and the
-              camera frames the model to ~82% of that (CAMERA_FILL in
-              EarthModel), so roughly 47/54/61px of the top is empty before the
-              globe starts. These values spend that and then some. **This is the
-              knob** — increase it for more overlap, decrease it for less.
-
-              `transform-origin: 50% 100%` is what makes the grow read as
-              expanding up off the bottom edge rather than swelling about the
-              centre. Scaling the wrapper costs nothing and needs no cooperation
-              from EarthModel: the canvas renders at full resolution and is only
-              *displayed* smaller, so it is never resampled above native, and
-              `pinAt()` derives its hit targets from getBoundingClientRect(),
-              which already accounts for the transform (see EarthModel.tsx:823).
-              It is still held inert until settled — a half-grown globe should
-              not be grabbable.
-
-              `xl:max-w-7xl` is not a bigger globe. The camera fit is bound by
-              the *height* of this box at every desktop aspect (fitDistance
-              takes the max of the two terms, and the vertical one wins from
-              1024px up), so widening it leaves the model drawn at exactly the
-              same ~550px and only grows the transparent gutter either side —
-              which is what the two region cards sit in from xl up. Below that
-              breakpoint they collapse back to one docked panel and the extra
-              width would buy nothing, hence the breakpoint.
-            */}
-            <motion.div
-              ref={globeRef}
-              variants={heroGlobe(reduce)}
-              onAnimationComplete={settleGlobe}
-              style={{
-                transformOrigin: '50% 100%',
-                willChange: settled ? undefined : 'transform, opacity',
-              }}
-              className={`relative z-10 w-full max-w-5xl xl:max-w-7xl -mt-16 sm:-mt-20 md:-mt-24 ${
-                settled ? '' : 'pointer-events-none'
-              }`}
-            >
-              <EarthModel />
-            </motion.div>
-
-            {/* Subheading & Action Buttons beneath 3D Scene */}
-            <motion.div
-              variants={heroTail(reduce)}
-              className="relative z-20 text-center max-w-3xl mx-auto mt-6 px-4"
-            >
-              <p className="text-base sm:text-lg md:text-xl font-medium text-[#524B47] leading-relaxed mb-8">
-                {siteConfig.hero.subheading}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <button
-                  onClick={() => onNavigate('case-comp')}
-                  className={`${BTN_PRIMARY} ${BTN_LG}`}
-                >
-                  <Trophy className="w-5 h-5 text-[#F07B41]" />
-                  <span>2026 Case Comp ($10k)</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </button>
-
-                <button
-                  onClick={() => onNavigate('events')}
-                  className={`${BTN_NEUTRAL} ${BTN_LG}`}
-                >
-                  <Calendar className="w-5 h-5 text-[#B03A40]" />
-                  <span>Upcoming Events</span>
-                </button>
-              </div>
-            </motion.div>
+                  <button
+                    onClick={() => onNavigate('events')}
+                    className={`${BTN_NEUTRAL} ${BTN_MD}`}
+                  >
+                    <Calendar className="w-4 h-4 text-[#B03A40]" />
+                    <span>Upcoming Events</span>
+                  </button>
+                </div>
+              </motion.div>
+            </div>
           </div>
+
+          {/*
+            Right column: the globe stage.
+
+            A fixed-height box (STAGE_CLASS) so it never changes size while the
+            region card opens and closes inside it — the card and the dollied-
+            out globe share this box, and the page around it never reflows.
+
+            It grows in about its own centre. Scaling the wrapper costs nothing
+            and needs no cooperation from EarthModel: the canvas renders at full
+            resolution and is only *displayed* smaller, and `pinAt()` derives
+            its hit targets from getBoundingClientRect(), which already accounts
+            for the transform. It is still held inert until settled — a
+            half-grown globe should not be grabbable.
+          */}
+          <motion.div
+            ref={globeRef}
+            variants={heroGlobe(reduce)}
+            onAnimationComplete={settleGlobe}
+            style={{
+              transformOrigin: '50% 50%',
+              willChange: settled ? undefined : 'transform, opacity',
+            }}
+            className={`relative z-10 w-full lg:col-span-6 xl:col-span-5 ${STAGE_CLASS} ${
+              settled ? '' : 'pointer-events-none'
+            }`}
+          >
+            <EarthModel />
+          </motion.div>
         </motion.div>
 
         {/* Hero Bento Grid Highlights Row */}
@@ -263,8 +259,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                 Upcoming Spotlight
               </span>
               <div className="space-y-4">
-                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817]">
-                  <div className="w-12 h-12 rounded-lg border-2 border-[#1C1817] bg-[#B03A40]/10 flex flex-col items-center justify-center text-[#B03A40] font-bold shrink-0">
+                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1]">
+                  <div className="w-12 h-12 rounded-lg bg-[#B03A40]/10 flex flex-col items-center justify-center text-[#B03A40] font-bold shrink-0">
                     <span className="text-[10px]">OCT</span>
                     <span className="text-base leading-none">18</span>
                   </div>
@@ -274,8 +270,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817]">
-                  <div className="w-12 h-12 rounded-lg border-2 border-[#1C1817] bg-[#F07B41]/10 flex flex-col items-center justify-center text-[#F07B41] font-bold shrink-0">
+                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1]">
+                  <div className="w-12 h-12 rounded-lg bg-[#F07B41]/10 flex flex-col items-center justify-center text-[#F07B41] font-bold shrink-0">
                     <span className="text-[10px]">OCT</span>
                     <span className="text-base leading-none">28</span>
                   </div>

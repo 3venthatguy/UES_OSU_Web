@@ -1,27 +1,9 @@
 {
   "members": [
     {
-      "id": "devarth-patel",
-      "name": "Devarth Patel",
-      "title": "President",
-      "year": "'27",
-      "majors": [
-        "Economics"
-      ],
-      "minors": [
-        "International Relations & Diplomacy",
-        "Public Policy"
-      ],
-      "bio": "I am a rising four-year undergraduate student at Ohio State University pursuing a Bachelor of Science in Economics. Additionally, I am a Morrill Excellence Scholar and a Law & Society Scholar on the Pre-Law track. I am interested in developing a strong understanding of economic systems and financial policy to help create a more equitable and sustainable future for all.",
-      "email": "",
-      "linkedin": "https://www.linkedin.com/in/devarthpatel/",
-      "instagram": "",
-      "committee": "Executive Board"
-    },
-    {
       "id": "peter-chen",
       "name": "Peter Chen",
-      "title": "VP of Membership",
+      "title": "President",
       "year": "'28",
       "majors": [
         "Economics"
@@ -30,6 +12,21 @@
       "bio": "I am a second-year Economics major and Statistics minor at The Ohio State University with a strong interest in asset management, equity research, and financial markets. I am actively seeking internship opportunities in asset management, wealth management, and related areas of finance. I am passionate about growing my network with peers, mentors, and professionals in economics and finance.",
       "email": "",
       "linkedin": "https://www.linkedin.com/in/peterchen230/",
+      "instagram": "",
+      "committee": "Executive Board"
+    },
+    {
+      "id": "tbd",
+      "name": "TBD",
+      "title": "VP of Membership",
+      "year": "'",
+      "majors": [
+        ""
+      ],
+      "minors": [""],
+      "bio": "Could be you!",
+      "email": "",
+      "linkedin": "tbd",
       "instagram": "",
       "committee": "Executive Board"
     },
@@ -107,6 +104,28 @@
       "linkedin": "https://www.linkedin.com/in/emily-max1/",
       "instagram": "",
       "committee": "Executive Board"
+    }
+  ],
+  "previous": [
+    {
+      "name": "Devarth Patel",
+      "years": "2025-2026",
+      "linkedin": "https://www.linkedin.com/in/devarthpatel/"
+    },
+    {
+      "name": "Katrina Whitmore",
+      "years": "2025-2026",
+      "linkedin": "https://www.linkedin.com/in/katrina-whitmore/"
+    },
+    {
+      "name": "Conor Sweeney",
+      "years": "2025-2026",
+      "linkedin": "https://www.linkedin.com/in/conor-sweeney-93479a247/"
+    },
+    {
+      "name": "Jiwon Son",
+      "years": "2025-2026",
+      "linkedin": "https://www.linkedin.com/in/jiwon-son-js/"
     }
   ]
 }

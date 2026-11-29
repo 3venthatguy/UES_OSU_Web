@@ -23,7 +23,7 @@ export const EventsSection: React.FC = () => {
   });
 
   return (
-    <section id="events" className="py-20 bg-[#FDF8F1] border-t-2 border-[#1C1817]">
+    <section id="events" className="pt-12 sm:pt-16 pb-20 bg-[#FDF8F1]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Header & Controls */}
@@ -60,7 +60,7 @@ export const EventsSection: React.FC = () => {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-full border-2 border-[#1C1817] text-xs font-bold whitespace-nowrap transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
                     selectedCategory === cat
                       ? 'bg-[#B03A40] text-white'
                       : 'bg-white text-[#524B47] hover:bg-[#FDF8F1]'
@@ -124,7 +124,7 @@ export const EventsSection: React.FC = () => {
                       <span>RSVP Capacity</span>
                       <span>{event.rsvps} / {event.capacity}</span>
                     </div>
-                    <div className="w-full h-2 bg-[#FDF8F1] border-2 border-[#1C1817] rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-[#F3E9DC] rounded-full overflow-hidden">
                       <div
                         className="h-full bg-[#B03A40] rounded-full"
                         style={{ width: `${capacityPercent}%` }}
@@ -156,7 +156,7 @@ export const EventsSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {eventsData.past.map((pe) => (
-              <div key={pe.id} className="p-4 rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817] space-y-2">
+              <div key={pe.id} className="p-4 rounded-xl bg-[#FDF8F1] space-y-2">
                 <span className="text-[10px] font-bold uppercase text-[#B03A40] tracking-widest">{pe.date}</span>
                 <h4 className="text-xs font-bold text-[#2D0A0C]">{pe.title}</h4>
                 <p className="text-[11px] text-[#524B47] leading-relaxed">{pe.recap}</p>

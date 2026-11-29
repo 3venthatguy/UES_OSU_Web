@@ -4,23 +4,23 @@ import { useReducedMotion } from 'motion/react';
 /**
  * Scroll-reveal trigger.
  *
- * An element reveals once its midpoint rises above 85% of the viewport height —
- * i.e. the reader is roughly halfway into it. Framer's own `whileInView` can't
- * express this: `amount: 0.5` never fires for anything taller than the screen,
- * because such an element can never be 50% visible.
+ * An element reveals as soon as its top edge rises above 92% of the viewport
+ * height — i.e. once a meaningful sliver of it is on screen. That means
+ * everything in the first screenful reveals together when a page is entered,
+ * instead of leaving partly-visible blocks hidden until the reader scrolls.
  *
  * One observer is shared by every reveal on the page. Reveals are one-way; an
  * element unregisters the moment it fires, so the observer empties out as the
  * reader works down the page.
  */
 
-/** Fraction of viewport height the element's midpoint must rise above. */
-const TRIGGER_RATIO = 0.85;
+/** Fraction of viewport height the element's top edge must rise above. */
+const TRIGGER_RATIO = 0.92;
 
 /**
  * Dense thresholds so the observer keeps re-firing as an element scrolls further
  * in. With only `threshold: 0` we would get a single callback at the moment the
- * element touches the bottom edge — always too early to satisfy the rule above.
+ * element touches the bottom edge — before it has crossed the trigger line.
  */
 const THRESHOLDS = Array.from({ length: 21 }, (_, i) => i / 20);
 
@@ -43,10 +43,7 @@ function viewportHeight(): number {
 }
 
 function shouldReveal(rect: DOMRect | DOMRectReadOnly, vh: number): boolean {
-  // Midpoint, capped at half a viewport: a block taller than the screen would
-  // never get its true centre above the trigger line.
-  const anchor = rect.top + Math.min(rect.height, vh) / 2;
-  if (anchor <= vh * TRIGGER_RATIO) return true;
+  if (rect.top <= vh * TRIGGER_RATIO) return true;
 
   // A block pinned to the bottom of a short page may not have enough scroll
   // left to ever cross the line. Reveal it once it is wholly on screen.

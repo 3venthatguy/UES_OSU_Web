@@ -130,10 +130,10 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                     key={t.id}
                     type="button"
                     onClick={() => setFormData({ ...formData, track: t.id })}
-                    className={`p-3 rounded-xl border-2 border-[#1C1817] text-left text-xs font-semibold transition-colors ${
+                    className={`p-3 rounded-xl text-left text-xs font-semibold transition-colors ${
                       formData.track === t.id
                         ? 'bg-[#B03A40] text-white'
-                        : 'bg-[#FDF8F1] text-[#524B47] hover:bg-white'
+                        : 'bg-[#F3E9DC] text-[#524B47] hover:bg-[#EADBCE]'
                     }`}
                   >
                     <div className="font-bold mb-0.5">{t.name.split(':')[0]}</div>
@@ -224,7 +224,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
         ) : (
           /* Confirmation State */
           <div className="text-center py-8 space-y-5">
-            <div className="w-16 h-16 rounded-full border-2 border-[#1C1817] bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
@@ -240,7 +240,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#FDF8F1] border-2 border-[#1C1817] inline-block text-left text-xs font-mono">
+            <div className="p-4 rounded-xl bg-[#FDF8F1] inline-block text-left text-xs font-mono">
               <span className="text-[#605753]">Confirmation Reference:</span>{' '}
               <span className="font-bold text-[#B03A40] text-sm">{refId}</span>
             </div>

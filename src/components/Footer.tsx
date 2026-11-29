@@ -114,7 +114,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </button>
               </form>
             ) : (
-              <div className="p-3 rounded-xl bg-[#1C1817] text-xs text-[#10B981] font-semibold flex items-center gap-2 border-2 border-[#10B981]">
+              <div className="p-3 rounded-xl bg-[#10B981]/10 text-xs text-[#10B981] font-semibold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Subscribed! Check inbox for welcome edition.</span>
               </div>
@@ -139,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   rel="noreferrer"
                   aria-label={`UES on ${social.label}`}
                   title={social.handle}
-                  className="hover:text-white transition-colors p-2 bg-[#25201E] rounded-full border-2 border-[#FFFDF9]"
+                  className="hover:text-white transition-colors p-2 bg-[#25201E] rounded-full"
                 >
                   <Icon className="w-4 h-4" />
                 </a>

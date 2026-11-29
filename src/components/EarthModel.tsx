@@ -1,12 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ASSETS } from '../assets';
 import { sharedLoadingManager, reportModelBytes, markModelReady } from '../lib/assetLoading';
 import { createRegionPins, updatePins, type PinField, type RegionPin } from '../lib/regionPins';
-import { RegionSheet } from './RegionSheet';
+import { RegionCard } from './RegionCard';
 import economicRegionsData from '../data/economicRegions.json';
 import type { EconomicRegionsFile } from '../types';
+import {
+  CARD_SLOT_CLASS,
+  STAGE_GAP_PX,
+  ZOOM_FILL,
+  ZOOM_IN_DELAY_MS,
+  ZOOM_IN_MS,
+  ZOOM_OUT_MS,
+} from '../lib/heroStage';
 
 /**
  * Hero cartoon Earth.
@@ -53,6 +61,18 @@ const CAMERA_FOV = 38;
  */
 const CAMERA_FILL = 0.82;
 
+/**
+ * Fraction of MODEL_RADIUS the *resting* framing fits, at CAMERA_FILL.
+ *
+ * Under 1 because the stage is a narrow column now, and fitting the whole
+ * rest-pose bounds — out to the outermost cloud puffs and aircraft — into its
+ * width drew the planet barely larger than the dollied-out view, so opening a
+ * card only moved the globe up instead of visibly pulling away from it. At 0.8
+ * the planet reads as the subject; the outermost puffs reach the canvas edges,
+ * which is why the canvas bleeds a little past the stage on either side.
+ */
+const REST_FIT_RADIUS_FRACTION = 0.8;
+
 /** Auto-rotation rate, radians per second. */
 const SPIN_RATE = 0.18;
 
@@ -88,6 +108,28 @@ const DRAG_SPEED = 0.008;
  * large the globe happens to be drawn.
  */
 const PIN_HIT_RADIUS_PX = 30;
+
+/**
+ * The same, once the camera has dollied out for an open region card. The
+ * globe is drawn at roughly a third of its resting size there, so neighbouring
+ * pins sit much closer together on screen and a 30px target would overlap its
+ * neighbours. The hit radius is interpolated with the dolly.
+ */
+const PIN_HIT_RADIUS_ZOOMED_PX = 20;
+
+/**
+ * Fraction of MODEL_RADIUS the dollied-out framing fits to the freed zone.
+ *
+ * MODEL_RADIUS is the whole rest-pose bounds, out to the orbiting aircraft at
+ * ~1.8× the ocean sphere. Fitting all of that into the small zone above the
+ * card would leave the planet itself a thumbnail, so the zoomed fit is taken on
+ * the sphere, its pins and the inner cloud layer instead. The aircraft are
+ * allowed to swing out past the zone — below it they pass behind the card.
+ */
+const ZOOM_FIT_RADIUS_FRACTION = 0.72;
+
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /** The globe's own polar axis, in its local frame — what auto-spin turns about. */
 const LOCAL_POLE = new THREE.Vector3(0, 1, 0);
@@ -187,11 +229,19 @@ export const EarthModel: React.FC = () => {
   // identity-stable.
   const selectedIndexRef = useRef(-1);
   const pendingFocusRef = useRef<number[] | null>(null);
+  // 1 while a card is open, 0 otherwise — the target the loop dollies the
+  // camera toward. The loop owns the actual eased value.
+  const zoomTargetRef = useRef(0);
+  // An invisible, always-mounted copy of the card's box. The loop measures it
+  // to know how much of the stage the card will take, so the card's height is
+  // stated exactly once, in CARD_SLOT_CLASS.
+  const cardSlotRef = useRef<HTMLDivElement>(null);
 
   const selectRegion = (id: string | null) => {
     setSelectedId(id);
     const index = id ? REGIONS.findIndex((entry) => entry.id === id) : -1;
     selectedIndexRef.current = index;
+    zoomTargetRef.current = index >= 0 ? 1 : 0;
     // The pin's own direction, so selecting a region turns its pin to the front.
     pendingFocusRef.current = index >= 0 ? REGIONS[index].pin : null;
   };
@@ -249,14 +299,79 @@ export const EarthModel: React.FC = () => {
     const dragAxisX = new THREE.Vector3();
     const dragAxisY = new THREE.Vector3();
 
+    /* Camera dolly ----------------------------------------------------------
+     * Two framings, and the camera eases between them:
+     *
+     *  - rest:   the globe fills the stage (fitDistance at CAMERA_FILL).
+     *  - zoomed: the camera pulls back until the globe fits the zone left
+     *            above the region card, and a projection view offset lifts it
+     *            into that zone.
+     *
+     * Done in the scene rather than by CSS-scaling the canvas, for two reasons.
+     * The canvas stays at native resolution the whole way. And every screen-
+     * space query here — the pin hit test, __pinScreen, __dirAt — goes through
+     * camera.project/unproject, which already include the view offset, so they
+     * stay correct with no extra bookkeeping.
+     */
+    let viewW = width;
+    let viewH = height;
+    let restDistance = 0;
+    let zoomDistance = 0;
+    /** CSS px the zoomed framing shifts the globe up by. */
+    let zoomOffsetY = 0;
+    /** The dolly as currently applied: 0 = rest, 1 = zoomed. */
+    let zoomT = 0;
+    // The leg in flight — where it started, where it is going, and when.
+    let zoomFrom = 0;
+    let zoomTo = 0;
+    let zoomLegStartedAt = 0;
+    let zoomLegMs = 1;
+
+    const measureFraming = () => {
+      restDistance = fitDistance(
+        MODEL_RADIUS * REST_FIT_RADIUS_FRACTION,
+        CAMERA_FOV,
+        camera.aspect,
+        CAMERA_FILL
+      );
+
+      // The zone the card leaves free at the top of the stage. Floored so a
+      // pathological stage (card taller than the stage) still frames something.
+      const cardHeight = cardSlotRef.current?.offsetHeight ?? 0;
+      const zoneH = Math.max(viewH - cardHeight - STAGE_GAP_PX, viewH * 0.2);
+
+      // A sphere of radius R at distance d subtends asin(R/d); on screen that
+      // is tan(asin(R/d)) / tan(vHalf) of the half-height. Inverted for the
+      // distance that gives the radius we want.
+      const fitRadiusPx = (Math.min(zoneH, viewW) * ZOOM_FILL) / 2;
+      const vHalf = THREE.MathUtils.degToRad(CAMERA_FOV) / 2;
+      const alpha = Math.atan((fitRadiusPx * Math.tan(vHalf)) / (viewH / 2));
+      zoomDistance = Math.max(
+        (MODEL_RADIUS * ZOOM_FIT_RADIUS_FRACTION) / Math.sin(alpha),
+        restDistance
+      );
+
+      // The camera looks at the globe's centre, which therefore projects to
+      // the middle of the canvas. Shifting the view window down by this much
+      // moves it up to the middle of the zone.
+      zoomOffsetY = viewH / 2 - zoneH / 2;
+    };
+
     const applyCamera = () => {
-      const distance = fitDistance(MODEL_RADIUS, CAMERA_FOV, camera.aspect, CAMERA_FILL);
+      const distance = THREE.MathUtils.lerp(restDistance, zoomDistance, zoomT);
       camera.position.copy(CAMERA_DIR).multiplyScalar(distance);
       camera.lookAt(0, 0, 0);
+      // Both of these update the projection matrix themselves.
+      if (zoomT > 0) camera.setViewOffset(viewW, viewH, 0, zoomOffsetY * zoomT, viewW, viewH);
+      else camera.clearViewOffset();
       camera.updateMatrixWorld();
+      // Only the distance changes with the dolly, never the direction, so
+      // these come out the same at every zoom — but they are cheap, and
+      // recomputing them keeps this the one place the camera is set.
       dragAxisX.setFromMatrixColumn(camera.matrixWorld, 0).applyQuaternion(TILT_INV).normalize();
       dragAxisY.setFromMatrixColumn(camera.matrixWorld, 1).applyQuaternion(TILT_INV).normalize();
     };
+    measureFraming();
     applyCamera();
 
     // Lights. Deliberately soft: every material in this model is baseColorTexture-
@@ -479,8 +594,9 @@ export const EarthModel: React.FC = () => {
       model.getWorldPosition(globeCentre);
       toCamera.copy(camera.position).sub(globeCentre);
 
+      const hitRadius = THREE.MathUtils.lerp(PIN_HIT_RADIUS_PX, PIN_HIT_RADIUS_ZOOMED_PX, zoomT);
       let best: RegionPin | null = null;
-      let bestDistance = PIN_HIT_RADIUS_PX;
+      let bestDistance = hitRadius;
       let bestDepth = Infinity;
 
       for (const pin of pinField.pins) {
@@ -488,7 +604,7 @@ export const EarthModel: React.FC = () => {
         if (!facing) continue;
 
         const distance = Math.hypot(x - clientX, y - clientY);
-        if (distance > PIN_HIT_RADIUS_PX) continue;
+        if (distance > hitRadius) continue;
 
         // Two pins can overlap on screen near the limb. Prefer the nearer one
         // rather than whichever the loop happened to reach first.
@@ -698,6 +814,34 @@ export const EarthModel: React.FC = () => {
         if (t === 1 || isDragging) isFocusing = false;
       }
 
+      // Camera dolly. A change of target starts a new leg from wherever the
+      // dolly currently is, so reversing mid-flight is smooth. Out is
+      // immediate and decelerates into place; in waits for the card to
+      // collapse first, then eases in and out so the globe does not lurch down
+      // into the space the card has only just left.
+      const zoomTarget = zoomTargetRef.current;
+      if (zoomTarget !== zoomTo) {
+        const opening = zoomTarget > zoomTo;
+        zoomFrom = zoomT;
+        zoomTo = zoomTarget;
+        zoomLegStartedAt = now + (opening ? 0 : ZOOM_IN_DELAY_MS);
+        zoomLegMs = Math.max((opening ? ZOOM_OUT_MS : ZOOM_IN_MS) * Math.abs(zoomTo - zoomFrom), 1);
+        // Re-measured per leg as well as on resize: the card's height is
+        // breakpoint-driven, and a breakpoint can be crossed without the
+        // canvas itself changing size.
+        measureFraming();
+      }
+      if (zoomT !== zoomTo) {
+        if (reducedMotion) {
+          zoomT = zoomTo;
+        } else {
+          const p = THREE.MathUtils.clamp((now - zoomLegStartedAt) / zoomLegMs, 0, 1);
+          const eased = zoomTo > zoomFrom ? easeOutCubic(p) : easeInOutCubic(p);
+          zoomT = p === 1 ? zoomTo : THREE.MathUtils.lerp(zoomFrom, zoomTo, eased);
+        }
+        applyCamera();
+      }
+
       // Axis spring. The target offset is whatever the drag has reached, capped
       // at MAX_TILT_RAD, while the pointer is down — and zero once it is
       // released. One easing serves both: pushing past the limit is resisted
@@ -740,7 +884,9 @@ export const EarthModel: React.FC = () => {
         // Hold the globe still while a card is open — it is being read against,
         // and a region that drifts off the limb mid-sentence is worse than no
         // motion at all. Dragging still works, and closing the card resumes it.
-        if (!isDragging && !isFocusing && selectedIndexRef.current < 0) {
+        // Also held until the camera is fully back at rest, so the spin picks
+        // up again only once the globe has finished growing back.
+        if (!isDragging && !isFocusing && selectedIndexRef.current < 0 && zoomT === 0) {
           // Post-multiplied, so this turns about the globe's own pole rather
           // than a fixed screen axis: once the user has tipped the planet, it
           // keeps rotating about its axis the way a planet does, instead of
@@ -782,16 +928,24 @@ export const EarthModel: React.FC = () => {
     // The distance has to be recomputed, not just the aspect: which view
     // half-angle binds flips with aspect ratio, so a model framed for desktop is
     // cropped left and right on a phone.
+    //
+    // Observed on the mount node rather than the window: the stage is a grid
+    // cell now, and its size can change at a breakpoint or with the column
+    // beside it, not only when the window does.
     const handleResize = () => {
       const w = mountNode.clientWidth;
       const h = mountNode.clientHeight;
       if (w === 0 || h === 0) return;
+      viewW = w;
+      viewH = h;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      measureFraming();
       applyCamera();
     };
-    window.addEventListener('resize', handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(mountNode);
 
     return () => {
       isActive = false;
@@ -803,7 +957,7 @@ export const EarthModel: React.FC = () => {
         delete (window as unknown as Record<string, unknown>).__pinScreen;
         delete (window as unknown as Record<string, unknown>).__dirAt;
       }
-      window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
       motionQuery.removeEventListener('change', onMotionChange);
       domElement.removeEventListener('pointerdown', handlePointerDown);
       domElement.removeEventListener('pointermove', handleHoverMove);
@@ -855,21 +1009,27 @@ export const EarthModel: React.FC = () => {
     ? REGIONS.find((region) => region.id === selectedId) ?? null
     : null;
 
+  // Stable, because RegionCard's Escape listener re-subscribes whenever this
+  // changes. selectRegion only touches refs and a state setter, so an empty
+  // dependency list is honest.
+  const closeRegion = useCallback(() => selectRegion(null), []);
+
   return (
-    <div className="relative w-full h-[520px] sm:h-[600px] md:h-[680px] rounded-2xl overflow-hidden select-none">
-      {/* On a phone the sheet takes the lower 55% of a 520px-tall canvas, and the
-          globe is centred in it, so without this only the polar cap clears the
-          card. Lifting the canvas by 16% of its height brings about two-thirds of
-          the Earth back above the sheet. Transforming the element rather than the
-          scene keeps the raycast honest — NDC is computed from
-          getBoundingClientRect(), which already accounts for the transform. From
-          md: up the card is docked in a corner and nothing needs to move. */}
+    // Fills whatever box the caller gives it — HeroSection's globe stage sets
+    // the height (STAGE_CLASS in src/lib/heroStage.ts).
+    <div className="relative w-full h-full select-none">
+      {/* Bleeds past the stage on both sides, into the column gap and the page
+          gutter, so the outermost cloud puffs and aircraft are not sliced off
+          at the stage's edge (see REST_FIT_RADIUS_FRACTION). Both of those are
+          empty space, so the overhang covers nothing clickable. */}
       <div
         ref={mountRef}
-        className={`absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing
-          transition-transform duration-500 ease-out motion-reduce:transition-none
-          ${selectedId ? '-translate-y-[16%] md:translate-y-0' : ''}`}
+        className="absolute inset-y-0 -inset-x-4 lg:-inset-x-10 cursor-grab active:cursor-grabbing"
       />
+
+      {/* The card's box, always mounted and never seen. The render loop reads
+          its height to frame the dollied-out globe in the space above it. */}
+      <div ref={cardSlotRef} aria-hidden="true" className={`${CARD_SLOT_CLASS} invisible pointer-events-none`} />
 
       {/* Keyboard and screen-reader path to the same regions. A canvas cannot be
           tabbed into and a raycast cannot be triggered without a pointer, so
@@ -885,10 +1045,10 @@ export const EarthModel: React.FC = () => {
         ))}
       </ul>
 
-      <RegionSheet
+      <RegionCard
         region={selectedRegion}
         meta={REGION_META}
-        onClose={() => selectRegion(null)}
+        onClose={closeRegion}
       />
     </div>
   );

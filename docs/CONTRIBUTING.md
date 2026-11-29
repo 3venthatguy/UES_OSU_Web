@@ -22,9 +22,9 @@ This repo has no formal `CONTRIBUTING.md` history, no PR template, and no enforc
 
 There's no router to register with, but there is a fixed checklist since routing is hand-rolled in `App.tsx`:
 
-1. Add the new component under `src/components/`, following the existing section pattern (`py-20` wrapper, section header eyebrow/heading/description, bento grid content).
+1. Add the new component under `src/components/`, following the existing section pattern (`pt-12 sm:pt-16 pb-20` wrapper, section header eyebrow/heading/description, bento grid content).
 2. Add its page ID to the allow-list array in `App.tsx`'s hash-sync effect (`App.tsx:26`) — otherwise deep-linking via URL hash won't work for it even though in-app navigation would.
-3. Add a new conditional block in `App.tsx`'s `<main>` following the existing per-page pattern (breadcrumb bar + the section component) — copy an existing block (e.g. the `about` block) as your template.
+3. Register the page in `App.tsx` by adding your section component to the `PAGES` map — pages render their section directly, with no breadcrumb bar.
 4. Add a nav entry to `siteConfig.json`'s `navigation.centerLinks` (or as the `specialLink` if it's a primary CTA) so it's reachable from the navbar/footer without further code changes.
 5. If the page needs its own JSON content, add a new file under `src/data/`, add its shape to `types.ts`, and import it directly in the new component (matching every existing section's pattern — no shared data-loading hook exists to use instead).
 

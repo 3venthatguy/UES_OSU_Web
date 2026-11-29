@@ -46,7 +46,7 @@ export const CaseCompSection: React.FC = () => {
   };
 
   return (
-    <section id="case-comp" className="py-20 bg-white/50 border-t-2 border-[#1C1817]">
+    <section id="case-comp" className="pt-12 sm:pt-16 pb-20 bg-white/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Section Header */}
@@ -81,7 +81,7 @@ export const CaseCompSection: React.FC = () => {
               { label: 'Mins', val: timeLeft.minutes },
               { label: 'Secs', val: timeLeft.seconds }
             ].map((unit, idx) => (
-              <div key={idx} className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl px-3.5 py-2.5 text-center min-w-[64px]">
+              <div key={idx} className="bg-[#FDF8F1] rounded-xl px-3.5 py-2.5 text-center min-w-[64px]">
                 <div className="text-2xl font-black text-[#B03A40] leading-none">
                   {String(unit.val).padStart(2, '0')}
                 </div>
@@ -183,7 +183,7 @@ export const CaseCompSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative">
             {caseCompData.timeline.map((step, idx) => (
-              <div key={idx} className="bg-[#FDF8F1] border-2 border-[#1C1817] rounded-xl p-4 space-y-2 relative">
+              <div key={idx} className="bg-[#FDF8F1] rounded-xl p-4 space-y-2 relative">
                 <div className="text-xs font-black text-[#B03A40]">
                   {step.date}
                 </div>

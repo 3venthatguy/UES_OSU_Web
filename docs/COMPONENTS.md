@@ -14,7 +14,7 @@ The root shell. Renders `Navbar` + a conditionally-mounted page section + `Foote
 - **`handleNavigate(pageId)`:** sets `currentPage`, writes `window.location.hash`, and does an instant scroll-to-top (`App.tsx:16-20`).
 - **Hash sync effect:** listens for `hashchange` and mirrors the URL hash back into `currentPage`, gated to the fixed page-id allow-list (`App.tsx:23-34`). Unknown hashes are silently ignored (state doesn't change, page doesn't 404 — it just stays on whatever was last valid).
 - **Hero page is special:** it's the only "page" that's actually a composite — `HeroSection` plus an inline "Explore Society Portals" bento grid of five nav buttons (`App.tsx:49-160`), not a separate component. If you need to change those cards, edit them directly in `App.tsx`.
-- Every non-hero page wraps its section component in an identical breadcrumb bar (`Home > <Section Name>`) that is copy-pasted per page block rather than extracted into a shared component (`App.tsx:167-176`, `184-193`, etc.) — see [KNOWN_ISSUES_AND_TECH_DEBT.md](./KNOWN_ISSUES_AND_TECH_DEBT.md) for the refactor opportunity this represents.
+- Every non-hero page renders its section component directly from the `PAGES` map in `App.tsx` — there is no breadcrumb bar; the navbar's active tab shows where you are.
 
 ---
 
@@ -46,10 +46,13 @@ Landing page hero.
 
 - **Props:** `onNavigate: (id: string) => void`.
 - Composition of `siteConfig.json` copy + `EarthModel` + three "bento" info cards (mission/membership stats, upcoming-events preview with **two hardcoded events** that are NOT pulled from `events.json`, and a resources teaser).
-- **Layout:** a two-line display H1 (`hero.headline_lines`) sitting at the very top of the section, with the globe canvas pulled up over it by a negative margin so the planet crosses in front of the second line. The globe is *above* the headline in z-order (`z-10` vs `z-0`); the H1 is `pointer-events-none` so the overlapping strip of text cannot swallow a drag aimed at the canvas. The negative margin first has to spend the canvas's own dead space — `CAMERA_FILL` frames the model to ~82% of the box height, so ~47/54/61px of the top is empty before any overlap starts. **That margin is the knob** for how deep the overlap reads.
-- **Launch sequence — the one piece of real state here.** The splash is an overlay, not a gate, so this section is fully painted (model loaded, globe spinning) before the curtain lifts. The top block therefore holds itself hidden until the `RevealGate` context opens (`splashDone && pageEntered` in `App.tsx`), then plays once: each headline line rises out of its own `overflow-hidden` mask a beat apart → globe scales up from `transform-origin: 50% 100%` → subheading and buttons. Timings live in `src/lib/motion.ts` (`heroIntro`, `heroHeadlineLine`, `heroGlobe`, `heroTail`); the globe's beat deliberately overruns all the others.
+- **Layout:** two columns from `lg` (`6/6`, then `7/5` from `xl`), stacked below `lg` with the photo first. From `lg` the row is **one screen tall** (`HERO_ROW_CLASS`: `100svh` minus the navbar and padding, clamped 620–780px), so the title, subtitle and buttons always sit above the fold.
+  - **Left:** the `PanelRealTalk` club photo (`<Photo priority>` from the `BROLL` registry; `aspect-[4/3]` while stacked, and from `lg` it takes whatever height the text leaves — a short screen gets a wider crop, not a clipped button row), the two-line H1 (`hero.headline_lines`), then the subheading beside the two CTA buttons from `xl` (stacked under it below that).
+  - **Right — the globe stage:** a box holding `EarthModel` (`STAGE_CLASS` in `src/lib/heroStage.ts`: fixed while stacked, the full row height from `lg`). It never changes size while a region is open; the region card opens *inside* it and the camera dollies out to make room, so the page around it never reflows.
+  - The H1's size is a clamp on the **column**, not the page (`7vw` while stacked, `3.5vw` from `lg`), so the longer line — "Fostering Tomorrow's" — never wraps. If the copy is lengthened, those vw terms are what to lower.
+- **Launch sequence — the one piece of real state here.** The splash is an overlay, not a gate, so this section is fully painted (model loaded, globe spinning) before the curtain lifts. The top block therefore holds itself hidden until the `RevealGate` context opens (`splashDone && pageEntered` in `App.tsx`), then plays once: the photo wipes up out of its bottom edge (a `clip-path` on the outer wrapper) while easing back from a slight push-in (a `scale` on the inner one) → each title line rises out of its own `overflow-hidden` mask a beat apart → the globe grows about its centre → subheading and buttons. Timings live in `src/lib/motion.ts` (`heroIntro`, `heroPhotoFrame`, `heroPhotoZoom`, `heroHeadlineLine`, `heroGlobe`, `heroTail`); the globe's beat deliberately overruns all the others.
   - A **module-level** `introPlayed` flag, not state, suppresses a replay — picking another tab unmounts this component (`<AnimatePresence mode="wait">`), so without it the globe would re-grow on every return to Home.
-  - The globe wrapper reuses `useSettleTransform` from `Reveal.tsx` to strip the settled inline `scale(1)`. See [KNOWN_ISSUES_AND_TECH_DEBT.md](./KNOWN_ISSUES_AND_TECH_DEBT.md) on transforms and containing blocks — that wrapper is the ancestor of `RegionSheet`.
+  - The globe wrapper reuses `useSettleTransform` from `Reveal.tsx` to strip the settled inline `scale(1)`. See [KNOWN_ISSUES_AND_TECH_DEBT.md](./KNOWN_ISSUES_AND_TECH_DEBT.md) on transforms and containing blocks — that wrapper is the ancestor of `RegionCard`.
   - `HERO_INTRO_MAX_MS` is a failsafe timer, mirroring `App.tsx`'s `pageEntered` timeout: if `onAnimationComplete` never fires the hero must not be stranded invisible.
 - ⚠️ The "Upcoming Spotlight" mini-cards (`HeroSection.tsx:100-121`, "National Case Comp Kickoff" Oct 18 / "Federal Reserve Policy Panel" Oct 28) are hardcoded JSX, not derived from `events.json`. If `events.json` changes, **these do not update** — a common source of content drift. See tech-debt doc.
 - CTA buttons navigate to `case-comp` and `events`.
@@ -58,11 +61,11 @@ Landing page hero.
 
 ## `EarthModel.tsx`
 
-Self-contained Three.js scene — no props. **State:** `selectedId: string | null` (the open region). Fully documented in [3D_MODEL_VIEWER.md](./3D_MODEL_VIEWER.md); summary:
+Self-contained Three.js scene — no props; it fills whatever box its parent gives it (HeroSection's globe stage). **State:** `selectedId: string | null` (the open region). Fully documented in [3D_MODEL_VIEWER.md](./3D_MODEL_VIEWER.md); summary:
 
 - **Loads** `public/assets/earth-cartoon/earth-cartoon.glb` (4.27 MiB, self-contained) via `GLTFLoader` and plays its two baked ~30 s clips — orbiting aircraft, spinning propellers, drifting clouds, rigged whale tails — through an `AnimationMixer`.
 - Supports auto-rotation about a 16°-tilted axis and **drag-to-rotate in any direction** via **Pointer Events** (so touch works; `touchAction: 'pan-y'` keeps a vertical *swipe* scrolling the page, though a drag that begins horizontally can then move any way).
-- **Seven map pins**, one per World Bank region. Hovering pulls a pin out of the globe; clicking it opens `RegionSheet` with that region's economic data. Clicking anywhere else dismisses. The land itself is not a target.
+- **Seven map pins**, one per World Bank region. Hovering pulls a pin out of the globe; clicking it **dollies the camera out** — the globe shrinks and rises to the top of the stage — and opens `RegionCard` in the space freed below. Clicking anywhere else on the canvas dismisses, and the camera dollies back in once the card has collapsed. The land itself is not a target.
 - ⚠️ `spinGroup` holds a **quaternion, not Euler angles**, and auto-spin is post-multiplied about the globe's own pole while drag is pre-multiplied about the screen's axes. Reintroducing `rotation.y`/`rotation.x` brings back the pole clamp that was explicitly removed.
 - ⚠️ **The axis is sprung, the yaw is not.** A drag tips the pole up to 28° off the tilt axis and it eases back on release; yaw is unbounded and never rewound. The spring runs in the frame loop, never in `pointermove` (pointer events are not frame-paced), and is suspended while focusing or while a card is open — so **closing a card moves the globe**, carrying the centred region up to 35° away.
 - Honours `prefers-reduced-motion: reduce` by holding **both** the yaw and the baked animations still. With no pause button this is the only way out of a permanently spinning globe — don't drop it.
@@ -72,33 +75,45 @@ Self-contained Three.js scene — no props. **State:** `selectedId: string | nul
 - ⚠️ `HOVER_SCALE` (1.3) is not decoration. A pin facing the camera lifts almost along the view axis, where the movement is invisible; the growth is what makes hover read at every orientation.
 - ⚠️ `selectedId` must **never** enter the mount effect's dependency array — re-running it re-downloads and rebuilds the whole scene. Two mirror refs (`selectedRef`, `pendingFocusRef`) exist precisely so it doesn't have to.
 - ⚠️ **Vendor branding is stripped at load and must stay stripped.** The asset carries the model author's logo on 4 pin-like sign nodes *and* on 2 banners towed behind the aircraft; the banners are identifiable only by their `ox-logo` material, not their names. Removing the nodes also requires filtering the matching animation tracks. See [3D_MODEL_VIEWER.md](./3D_MODEL_VIEWER.md).
+- ⚠️ **The dolly is a camera move plus a projection view offset, not a CSS scale.** The zoomed framing is derived each leg from the stage size and the measured height of an invisible, always-mounted card slot (`CARD_SLOT_CLASS`), so the card's height is stated once. Because every screen-space query goes through `camera.project`/`unproject`, the pin hit test and the dev seams stay correct while zoomed. See [3D_MODEL_VIEWER.md](./3D_MODEL_VIEWER.md#camera-dolly-for-the-region-card).
 - ⚠️ Camera distance is computed per aspect ratio by `fitDistance` and **must be recomputed on resize** — which view half-angle binds flips between desktop and mobile. Don't replace it with a fixed `camera.position.set`.
 - ⚠️ Fit radius is half the largest `Box3` dimension, **not** `Box3.getBoundingSphere()` — the latter returns the half-diagonal and frames the planet about a third of the size it should be.
 
 ---
 
-## `RegionSheet.tsx`
+## `RegionCard.tsx`
 
-The region details that open out of the hero Earth when a pin is clicked. **Props:** `region: EconomicRegion | null`, `meta`, `onClose`. Content is split into inner components keyed on `region.id`, so switching regions remounts and re-enters rather than silently swapping its text — the same split `RSVPModal` uses.
+The region details that open under the hero Earth when a pin is clicked. **Props:** `region: EconomicRegion | null`, `meta`, `onClose`.
 
-- **Two layouts of the same content, chosen by breakpoint alone** (`xl:hidden` / `hidden xl:block`, the navbar's pattern — there are no JS width queries in this app):
-  - Phone: bottom sheet across the globe card, `max-h-[55%]`, scrolls internally. `md:` to `xl:`: docked to the card's bottom-left corner at 400 px wide.
-  - `xl:` and up: **two cards flanking the globe** — description (eyebrow, region name, blurb) on the left, every figure (indicator grid, largest economies, provenance) on the right. They expand out of the centre of the planet and collapse back into it on close. `RegionEyebrowTitle`/`RegionBlurb`/`RegionFigures` are shared by both layouts so the two can never drift apart.
-- ⚠️ **The split cards depend on `xl:max-w-7xl` on the globe wrapper in `HeroSection`.** The camera fit is height-bound at every desktop aspect, so that class doesn't enlarge the model — it widens the box to a constant 1216 px around a ~550 px globe, leaving ~333 px of gutter per side. 288 px of card at a 16 px inset clears the orbiting aircraft by ~29 px. Narrow the wrapper and the cards land on the planet.
-- The cards ride **tracks** (`left-4 right-1/2` and `left-1/2 right-4`) rather than being positioned directly. A percentage `x` in Motion is a percentage of the element's own width, so `x: '100%'` puts a track's inner edge exactly on the container's centre line at any width, and a `transformOrigin` on that same edge makes `scale: 0.4` collapse the card onto the globe — no measurement, no resize listener. Tracks are `pointer-events-none` (they each cover half the canvas) with the card itself `pointer-events-auto`.
-- ⚠️ **Positioned `absolute` inside EarthModel's wrapper, never `fixed`.** Framer leaves `transform: translate(0px)` on settled elements, and any non-`none` transform makes that element the containing block for `position: fixed` descendants — a fixed sheet would be positioned against the animating page wrapper instead of the viewport. `Reveal` and `App.tsx` both strip the settled transform to work around this; staying absolute avoids meeting the problem, and anchors the card to the globe for free.
-- **Deliberately not a modal:** no scroll lock, no backdrop, no focus trap. The page behind stays live. It does have `Escape`-to-close and `aria-label`s, which the older modals lack — don't copy their gaps here.
-- Swipe-to-dismiss uses `useDragControls` with `dragListener={false}`, started only from the grab handle/header. A whole-surface `drag="y"` would fight the sheet's own scrolling on touch.
-- ⚠️ **The source footer is not decoration.** It renders `meta.source`, `vintage` and a link to `sourceUrl`. This hero previously showed invented economic figures; provenance is the whole difference. Don't drop it for layout reasons — it lives in `RegionFigures`, so it follows the numbers into whichever card they end up in.
+- **One card, one fixed size, at every breakpoint.** It fills the bottom of the globe stage (`CARD_SLOT_CLASS` in `src/lib/heroStage.ts`: 380 / 420 / 470 px tall), full stage width. Sized so the longest region fits without scrolling from `sm` up; on a phone it is shorter and scrolls internally (`data-lenis-prevent`, `overscroll-contain`).
+- **Shell vs content.** The shell is keyed only on "is a region open": it scales open from its **top-centre point** (`transform-origin: 50% 0%`), out of the globe above it, and collapses back into that point on close. The content inside is keyed on `region.id`, so picking another pin while the card is open crossfades the text inside a shell that stays put — a fixed-size card has nothing to resize to, so replaying the open would be pure noise.
+- **Choreography** with EarthModel's dolly, timed against each other rather than chained (`regionCardShell` / `regionCardContent` in `src/lib/motion.ts`, `ZOOM_*` in `heroStage.ts`): on open the dolly starts at 0 ms, the shell opens at 300 ms into the space the globe is vacating, and the content fades up at 420 ms once the shell is nearly full size. On close the shell collapses first and the dolly-in waits 140 ms for it.
+- Indicators are a two-column **label/value spec sheet**, not tiles — seven tiles need three ~66 px rows, seven rows need four ~28 px ones, and that difference is what lets a whole region fit in one fixed card.
+- ⚠️ **Positioned `absolute` inside EarthModel's wrapper, never `fixed`.** Framer leaves `transform: translate(0px)` on settled elements, and any non-`none` transform makes that element the containing block for `position: fixed` descendants. Staying absolute avoids meeting the problem.
+- ⚠️ **If you change the card's height, change `CARD_SLOT_CLASS`, nowhere else.** EarthModel measures the invisible slot carrying that class to frame the dollied-out globe above it.
+- **Deliberately not a modal:** no scroll lock, no backdrop, no focus trap. The page behind stays live. It does have `Escape`-to-close and `aria-label`s.
+- ⚠️ **The source footer is not decoration.** It renders `meta.source`, `vintage` and a link to `sourceUrl`. This hero previously showed invented economic figures; provenance is the whole difference. Don't drop it for layout reasons.
+
+---
+
+## `Photo.tsx`
+
+One of the club's photos, cropped to whatever box the caller gives it. **Props:** `photo: BrollPhoto` (from `src/assets/broll.ts`), `className` (the box — e.g. `aspect-[4/3] w-full`), `priority`.
+
+- The caller owns the box; the photo owns the crop. `object-cover` plus the registry entry's `focal` (`object-position`) decide what survives a tight crop, so a call site never needs to know where the people are in the frame.
+- `width`/`height` come from the registry, so the slot reserves its space before the bytes land. `priority` switches lazy loading to eager + `fetchpriority="high"` — use it only above the fold.
+- Flat, like every surface: the card radius, a sand placeholder fill, no stroke or shadow.
 
 ---
 
 ## `AboutSection.tsx`
 
-- **State:** `activeOfficer: Officer | null` (bio dialog), plus refs for returning focus to the card that opened it.
+- **State:** `activeOfficer: Officer | null` (bio dialog), `showPrevious: boolean` (past-members dropdown), plus refs for returning focus to the card that opened it.
+- **Officer grid is flex-wrap, not CSS grid**, so a short last row centres itself (7 officers → 4 + 3 at `lg`, 2 per row at `sm`, 1 on mobile). Card widths are `calc()`'d against the `gap-6` gutter — change the gap and the widths together.
+- **Previous Executive Members** dropdown sits under the grid, built from `officers.json`'s `previous` array (name, years, LinkedIn icon link). It is not rendered at all while that array is empty.
 - Renders mission/vision copy from `general.json`, the 4 "pillars" (icon keyed against a local `pillarIcons` lookup map — see gotcha below), a 4-item history timeline, and the officer grid from `officers.json`. There is no committee filter; every officer is always shown.
 - **Officer cards are photo-first**: name centred above a `aspect-[4/5]` portrait, title right-aligned below it in an accent colour cycled by index (`ROLE_COLORS`). Everything else about an officer — year, majors, minors, committee, bio, contact links — lives only in the dialog, so a field that stops rendering there becomes unreachable. Photos resolve from the officer's `id` via `lib/profilePhotos.ts`; a missing file falls back to initials in the same box.
-- **The card carries `layoutId`, so it must not be wrapped in anything that animates a transform** (hence the plain `<Reveal>` around the grid, not `<Reveal stagger>`). Framer owns the hover lift; the card's class contributes only the black extrusion (`CARD_MOTION`), because a CSS translate on top of a Framer `y` would double the movement.
+- **The card carries `layoutId`, so it must not be wrapped in anything that animates a transform** (hence the plain `<Reveal>` around the grid, not `<Reveal stagger>`). Framer owns the hover lift; the card's class is the plain flat card (`CARD_MOTION`) with no CSS movement, because a CSS translate on top of a Framer `y` would double the movement.
 - **Icon lookup gotcha:** `pillar.icon` in `general.json` is a string (`"BookOpen"`, `"Trophy"`, etc.) resolved against the `pillarIcons` record (`AboutSection.tsx:17-22`). Adding a pillar with a new icon name in JSON requires adding a matching entry to this map, or nothing renders for that icon (no fallback/placeholder).
 - Officer modal shows full bio + mailto link + LinkedIn link, driven by clicking any officer card.
 
