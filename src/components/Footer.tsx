@@ -4,7 +4,7 @@ import { Mail, MapPin, Send, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import siteConfig from '../data/siteConfig.json';
 import { contact, contactMailto, getSocialIcon, socials } from '../lib/contact';
 import { Reveal, RevealItem } from './Reveal';
-import { BTN_ON_DARK, BTN_SM, CARD_ON_DARK, INPUT_ON_DARK, INPUT_SM } from '../lib/styles';
+import { CONTAINER, FOCUS, BTN_ON_DARK, BTN_SM, CARD_ON_DARK, INPUT_ON_DARK, INPUT_SM } from '../lib/styles';
 
 interface FooterProps {
   onNavigate: (id: string) => void;
@@ -22,30 +22,35 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
   return (
     <footer className="bg-[#1C1817] text-[#FFFDF9] pt-16 pb-12 border-t-2 border-[#1C1817]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className={`${CONTAINER} space-y-12`}>
         
-        {/* Bento Grid Footer Card Container */}
-        <Reveal stagger className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b-2 border-[#3A3331]">
+        {/* Bento Grid Footer Card Container. Two columns at md (brand card spans both), the 5/3/4 split from lg. */}
+        <Reveal stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 pb-12 border-b-2 border-[#3A3331]">
 
           {/* Brand Info - Bento Card */}
-          <RevealItem className={`md:col-span-5 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4`}>
-            <div className="cursor-pointer" onClick={() => onNavigate('hero')}>
+          <RevealItem className={`md:col-span-2 lg:col-span-5 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4`}>
+            <button
+              type="button"
+              onClick={() => onNavigate('hero')}
+              aria-label="Undergraduate Economics Society, home"
+              className={`rounded-xl ${FOCUS}`}
+            >
               <UESLogo size="md" textColor="text-white" />
-            </div>
+            </button>
             <p className="text-xs sm:text-sm text-[#A39B97] leading-relaxed">
               The Undergraduate Economics Society (UES) empowers students through empirical research, national case competitions, policy roundtable discussions, and corporate career development.
             </p>
 
             <div className="space-y-2 text-xs text-[#C2BAB5] pt-2 border-t-2 border-[#3A3331]">
-              <a href={contactMailto} className="flex items-center gap-2 hover:text-white transition-colors">
+              <a href={contactMailto} className="flex items-center gap-2 py-1 hover:text-white transition-colors">
                 <Mail className="w-4 h-4 text-[#F07B41] shrink-0" />
-                <span>{contact.email}</span>
+                <span className="break-all">{contact.email}</span>
               </a>
               <a
                 href={contact.location.mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 hover:text-white transition-colors"
+                className="flex items-center gap-2 py-1 hover:text-white transition-colors"
               >
                 <MapPin className="w-4 h-4 text-[#B03A40] shrink-0" />
                 <span>{contact.location.full}</span>
@@ -54,17 +59,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </RevealItem>
 
           {/* Quick Nav Links - Bento Card */}
-          <RevealItem className={`md:col-span-3 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4 flex flex-col justify-between`}>
+          <RevealItem className={`lg:col-span-3 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4 flex flex-col justify-between`}>
             <div className="space-y-3">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#F07B41]">
                 Quick Links
               </span>
-              <ul className="space-y-2 text-xs font-semibold text-[#C2BAB5]">
+              <ul className="space-y-0.5 text-xs font-semibold text-[#C2BAB5]">
                 {siteConfig.navigation.centerLinks.map((link) => (
                   <li key={link.id}>
                     <button
                       onClick={() => onNavigate(link.id)}
-                      className="hover:text-white transition-colors flex items-center gap-1"
+                      className={`hover:text-white transition-colors flex items-center gap-1 py-1.5 rounded ${FOCUS}`}
                     >
                       <span>{link.label}</span>
                     </button>
@@ -83,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </RevealItem>
 
           {/* Newsletter Box - Bento Card */}
-          <RevealItem className={`md:col-span-4 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4 flex flex-col justify-between`}>
+          <RevealItem className={`lg:col-span-4 ${CARD_ON_DARK} p-6 sm:p-8 space-y-4 flex flex-col justify-between`}>
             <div className="space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#F07B41]">
                 Economics Dispatch
@@ -108,6 +113,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 />
                 <button
                   type="submit"
+                  aria-label="Subscribe"
                   className={`${BTN_ON_DARK} shrink-0 bg-[#F07B41] px-4 py-2.5 text-xs text-white hover:bg-[#E06C38]`}
                 >
                   <Send className="w-3.5 h-3.5" />
@@ -139,7 +145,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   rel="noreferrer"
                   aria-label={`UES on ${social.label}`}
                   title={social.handle}
-                  className="hover:text-white transition-colors p-2 bg-[#25201E] rounded-full"
+                  className={`hover:text-white transition-colors p-2 pointer-coarse:p-3 bg-[#25201E] rounded-full ${FOCUS}`}
                 >
                   <Icon className="w-4 h-4" />
                 </a>

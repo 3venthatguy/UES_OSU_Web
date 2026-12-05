@@ -1,8 +1,8 @@
 # Data & Content
 
-All visible site copy — org info, officers, events, case competition details, resources, FAQs — lives in static JSON under `src/data/`. There is no CMS and no runtime data fetching. **Editing content means editing these files and shipping a new build** (see [GETTING_STARTED.md](./GETTING_STARTED.md)).
+All visible site copy — org info, officers, the weekly meeting, case competition details, resources, FAQs — lives in static JSON under `src/data/`. There is no CMS and no runtime data fetching. **Editing content means editing these files and shipping a new build** (see [GETTING_STARTED.md](./GETTING_STARTED.md)).
 
-Shared TypeScript shapes for this content live in `src/types.ts`. Note: the JSON files are imported directly (`import eventsData from '../data/events.json'`) and TypeScript infers their shape from the JSON itself — **the interfaces in `types.ts` are not actually wired up via `satisfies` or explicit annotation on the imports**, so editing a JSON file in a way that violates `types.ts` will not raise a compile error. `types.ts` is documentation-by-convention, not an enforced contract. Keep it updated by hand when you change a JSON shape, and treat mismatches as a signal to fix the JSON, not evidence the type is wrong.
+Shared TypeScript shapes for this content live in `src/types.ts`. Note: the JSON files are imported directly (`import generalData from '../data/general.json'`) and TypeScript infers their shape from the JSON itself — **the interfaces in `types.ts` are not actually wired up via `satisfies` or explicit annotation on the imports**, so editing a JSON file in a way that violates `types.ts` will not raise a compile error. `types.ts` is documentation-by-convention, not an enforced contract. Keep it updated by hand when you change a JSON shape, and treat mismatches as a signal to fix the JSON, not evidence the type is wrong.
 
 ---
 
@@ -15,7 +15,7 @@ Consumed by: `Navbar.tsx`, `HeroSection.tsx`, `Footer.tsx`.
   - `contactEmail` and `location` ARE live-consumed, by `Footer.tsx`.
 - `navigation.centerLinks`: array of `{label, href, id}` — drives both the desktop nav bar and the mobile drawer in `Navbar.tsx`, and the footer's "Quick Links" list. `id` must match one of the six page IDs App.tsx knows about (`hero`, `about`, `case-comp`, `events`, `resources`, `get-involved`) or navigation silently does nothing (no matching page block renders).
 - `navigation.specialLink`: the "Get Involved" CTA button config (`{label, href, id, style}`). `style` field (`"contained-secondary"`) is present in data but not actually read by any component — purely descriptive/unused.
-- `hero`: `headline_lines` (array — **one entry per rendered line of the H1**, each of which animates in on its own; keep each line short enough to fit the container on one line, since a wrapped line silently turns the two-line headline into three), `subheading`, `object_3d_file` (documentary only — the actual loaded model path is hardcoded in `assets/index.ts`, not read from here), `action` (documentary only, not read), `stats` (array of `{value, label}` — **also currently unused**; `HeroSection.tsx` hardcodes its own "500+ / $10,000" stat pair rather than mapping over `hero.stats`).
+- `hero`: `headline_lines` (array — **one entry per rendered line of the H1**, each of which animates in on its own; keep each line short enough to fit the container on one line, since a wrapped line silently turns the two-line headline into three), `subheading`, `object_3d_file` (documentary only — the actual loaded model path is hardcoded in `assets/index.ts`, not read from here), `action` (documentary only, not read), `stats` (array of `{value, label}` — **also currently unused**; `HeroSection.tsx` reads its member count from `general.json`'s `activeMembers` and its prize figure from `caseComp.json`'s `prizePoolTotal` instead; edit those, not `hero.stats`).
 
 **Practical takeaway:** when asked to "update the hero stats" or "change the brand color," check first whether the field you'd naturally edit in `siteConfig.json` is actually wired to a component (per the notes above) or whether you also need to hand-edit the hardcoded value in the relevant `.tsx` file.
 
@@ -23,9 +23,11 @@ Consumed by: `Navbar.tsx`, `HeroSection.tsx`, `Footer.tsx`.
 
 ## `general.json`
 
-Consumed by: `AboutSection.tsx`.
+Consumed by: `AboutSection.tsx`, `EventsSection.tsx`, `HeroSection.tsx`.
 
 - `mission_statement`, `vision_statement`: plain strings, rendered directly.
+- `activeMembers`: display string (e.g. `"50+"`), the single source for the member count shown on the home page (mission copy and the stat tile in `HeroSection.tsx`).
+- `generalMeeting: GeneralMeeting` (`types.ts`): `{title, date, time, location}` for the recurring general body meeting (currently "Every Wednesday", "7:00 PM", "Gerlach 275"). All four are display strings. It appears in two places, both read from here: the meeting strip above the calendar on the Events page, and the "Weekly Meeting" bento card on the home page. The home card's date tile derives its short labels from these strings — the first weekday named in `date` ("WED") and `time` without `:00` ("7PM") — so keep a weekday name in `date`.
 - `pillars: Pillar[]` (`types.ts:32-37`): `{id, title, icon, description}`. `icon` must be one of the keys in `AboutSection.tsx`'s local `pillarIcons` map (`BookOpen`, `Trophy`, `TrendingUp`, `FileText`) — adding a 5th pillar with a new icon name requires also adding it to that map in the component. The layout logic treats pillar index `0` and `3` as "wide" cards (`AboutSection.tsx:70`) — adding/removing pillars will change which cards get the wide treatment unless you also adjust that index check.
 - `history: HistoryItem[]` (`types.ts:39-42`): `{year, event}`, rendered as a 4-up timeline grid — works with any array length but was visually designed for 4 items (`sm:grid-cols-2 lg:grid-cols-4`).
 
@@ -38,7 +40,7 @@ Consumed by: `AboutSection.tsx`.
 - `members: Officer[]` (`types.ts:44-61`): `{id, name, title, year, majors, minors, bio, email, linkedin, instagram, committee}`. There is no `photo` field — see below.
 - `year` is free text for the undergrad year — `"'26"`, `"Senior"`, whatever reads best. It renders in the card's top-right corner and under the title in the expanded panel.
 - `majors` and `minors` are arrays, rendered in the panel as comma-joined `Majors: …` / `Minors: …` lines. The card shows the joined majors as its subtitle and omits minors.
-- **`id` is the headshot slug.** Photos live in `src/assets/profiles/` and are matched by filename: `"id": "devarth-patel"` renders `src/assets/profiles/devarth-patel.webp`. To add an officer, drop `<id>.webp` (`.jpg`/`.png`/`.avif` also work) into that folder and use the filename as the id — no URL to paste and no code to edit. Resolution happens in `src/lib/profilePhotos.ts` via `import.meta.glob`; an id with no matching file falls back to an initials tile rather than a broken image.
+- **`id` is the headshot slug.** Photos live in `src/assets/profiles/` and are matched by filename: `"id": "devarth-patel"` renders `src/assets/profiles/devarth-patel.webp`. To add an officer, drop `<id>.webp` (`.jpg`/`.png`/`.avif` also work) into that folder and use the filename as the id — no URL to paste and no code to edit. The `import.meta.glob` lives in `src/assets/images.ts` (`PROFILE_PHOTOS`) and `src/lib/profilePhotos.ts` looks ids up in it; an id with no matching file falls back to an initials tile rather than a broken image.
 - Every optional field renders only when non-empty, so incomplete entries degrade cleanly: empty `majors`/`minors` arrays and an empty `year` drop their line entirely, and an empty `email`/`linkedin`/`instagram` hides that button.
 - Several entries still carry `"TODO — …"` placeholders for `title`, `year`, `majors`, and `bio`. **Replace before this is treated as production-accurate.**
 - `committee` values render as a pill on the card and in the expanded panel. The committee filter pills were removed from `AboutSection`, so this set is now free-form.
@@ -49,26 +51,24 @@ Consumed by: `AboutSection.tsx`.
 
 ---
 
-## `events.json`
+## `calendar.json`
 
-Consumed by: `EventsSection.tsx`.
+Consumed by: `src/lib/calendar.ts` → `EventsSection.tsx`.
 
-- `upcoming: EventItem[]` (`types.ts:56-69`): `{id, title, date, displayDate, location, category, featured, tag, description, speaker, rsvps, capacity}`.
-  - `category` must be one of `'Case Comp' | 'Workshop' | 'Career' | 'Academic' | 'Social'` per `types.ts`, but the UI filter pills in `EventsSection.tsx` only offer `All/Case Comp/Workshop/Career/Academic` — a `'Social'` event would render in "All" but have no dedicated filter. See [COMPONENTS.md](./COMPONENTS.md).
-  - `date` is an ISO datetime string but is **not currently used for sorting or countdown logic** in `EventsSection.tsx` — only `displayDate` (a pre-formatted human string) is rendered. If you add a new event, keep `date` and `displayDate` consistent even though only one is visibly rendered, since other code (or future sorting logic) may rely on `date`.
-  - `featured: boolean` is present in the data but **not read anywhere in `EventsSection.tsx`** — currently has no visual effect.
-  - `rsvps` / `capacity` drive the visual capacity progress bar; there's no validation that `rsvps <= capacity` (a value like `rsvps: 400, capacity: 300` would render a 100%-clamped bar with no error).
-- `past: PastEventItem[]` (`types.ts:71-78`): `{id, title, date, category, recap, attendees}`. Simpler, read-only archive shape, distinct from `EventItem`.
+- `title`: the iframe's accessible title.
+- `embedUrl`: the society's public Google Calendar embed link (Google Calendar → Settings → Integrate calendar → `https://calendar.google.com/calendar/embed?src=...`). **This is the only place the calendar URL lives** — components import `GOOGLE_CALENDAR_EMBED_URL` / `hasCalendar` from `src/lib/calendar.ts` rather than inlining it.
+- While `embedUrl` is an empty string, the Events page renders a same-size "Calendar coming soon" placeholder instead of the iframe.
 
-**Reminder:** `HeroSection.tsx`'s "Upcoming Spotlight" preview cards are hardcoded and do **not** read from this file — see [COMPONENTS.md](./COMPONENTS.md).
+Events themselves are no longer stored in this repo: they're managed in Google Calendar and appear on the site live, with no rebuild.
 
 ---
 
 ## `caseComp.json`
 
-Consumed by: `CaseCompSection.tsx`, `RegistrationModal.tsx`.
+Consumed by: `CaseCompSection.tsx`, `RegistrationModal.tsx`, `HeroSection.tsx`, `App.tsx`.
 
-- `title`, `theme`, `prizePoolTotal`: strings.
+- `title`, `theme`: strings.
+- `prizePoolTotal`: display string (e.g. `"$100"`), the single source for the prize amount everywhere it appears: the Case Comp prize heading, the registration modal blurb, the home hero CTA and stat tile, and the home hub card. Don't hardcode a dollar figure in a component or in other JSON copy.
 - `registrationDeadline`: ISO datetime, drives the live countdown timer in `CaseCompSection.tsx`.
 - `tracks: CaseTrack[]` (`types.ts:80-84`): `{id, name, focus}` — `name` is expected in a `"Track X: Subtitle"` format because `RegistrationModal.tsx:121-122` splits on `':'` to render a bolded prefix and a lighter subtitle; a track name without a colon will render its full name as the bold line and an empty subtitle.
 - `prizes: PrizeItem[]` (`types.ts:86-90`): `{place, amount, perks}`. The **first array element** is always styled as the highlighted/gradient "1st place" card regardless of what `place` actually says (`CaseCompSection.tsx:120`, `idx === 0` check) — reordering this array changes which card gets the premium treatment, independent of the `place` text.
@@ -119,7 +119,7 @@ The hero previously carried an economic overlay whose numbers were invented (`"+
 - Current values are **World Bank World Development Indicators**, series `NY.GDP.MKTP.CD`, `NY.GDP.PCAP.CD`, `NY.GDP.MKTP.KD.ZG`, `FP.CPI.TOTL.ZG`, `SP.POP.TOTL` and `SL.UEM.TOTL.ZS`, taken **unmodified**.
 - **One value is computed and it is disclosed in `meta.note`:** share of world GDP, each region's published GDP over the published world total. This is meaningful precisely because the seven regions partition the world — they sum to 99.996 % of it, and their shares to 100.00 %.
 - **Vintages can differ, so every rate label carries its own year.** Everything is 2025 except North America's inflation, whose latest WDI print is 2024. Don't quietly relabel it.
-- Values are **pre-formatted strings** (`"$33.1T"`, `"2.1%"`), the same way `events.json` stores `displayDate`. This keeps rounding and scaling out of the component, so there is no way for rendering to quietly change a published number.
+- Values are **pre-formatted strings** (`"$33.1T"`, `"2.1%"`), the same way `general.json` stores the meeting `time`. This keeps rounding and scaling out of the component, so there is no way for rendering to quietly change a published number.
 
 **To refresh:** run `npm run refresh:data` ([scripts/refreshEconomicData.ts](../scripts/refreshEconomicData.ts)). It pulls the six series plus the world aggregate, takes the newest non-null year **per region per series** (North America's CPI lags the others by a year, which is why each rate label carries its own year), recomputes GDP share, rebuilds `economies[]` from country-level GDP, and updates `meta.vintage`. Pass `--check` to detect drift without writing.
 

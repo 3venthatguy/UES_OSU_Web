@@ -17,31 +17,39 @@
  * The hero's two-column row, from lg up: exactly one screen tall, so the
  * title, subtitle and buttons all sit above the fold.
  *
- * 9.5rem is what sits above and below the row inside the first screen: the
- * navbar's 5rem (`pt-20` on <main>), the section's 3.5rem top padding, and
- * 1rem of air under the buttons. The clamp keeps it sane at the extremes — the
- * 620px floor is what the fixed card (470px) plus a usable globe zone above it
- * needs; the 780px ceiling stops a tall monitor stretching the photo into a
- * near-square crop.
+ * 10rem is what sits above and below the row inside the first screen: the
+ * unscrolled navbar (~5.4rem, slightly taller than `pt-20` on <main>), the
+ * section's 3.5rem top padding, and about 1rem of air under the buttons.
+ *
+ * The 540px floor is low enough that a 1366×700 laptop still shows the
+ * buttons; on a screen that short the region card gives up height instead
+ * (see CARD_SLOT_CLASS). The ceiling stops a tall monitor stretching the photo
+ * into a near-square crop: 780px on laptops, 860px from 2xl, where the wider
+ * container gives the globe room to grow.
  *
  * Below lg the columns stack and the row is as tall as its content.
  */
-export const HERO_ROW_CLASS = 'lg:h-[clamp(620px,calc(100svh-9.5rem),780px)]';
+export const HERO_ROW_CLASS =
+  'lg:h-[clamp(540px,calc(100svh-10rem),780px)] 2xl:h-[clamp(540px,calc(100svh-10rem),860px)]';
 
 /**
  * Stage height. Fixed while stacked; from lg it fills the hero row, which
  * tracks the viewport (HERO_ROW_CLASS). EarthModel re-frames on any size
  * change, so the zoomed globe always fits the zone above the card.
  */
-export const STAGE_CLASS = 'h-[600px] sm:h-[640px] lg:h-full';
+export const STAGE_CLASS = 'h-[520px] sm:h-[600px] lg:h-full';
 
 /**
  * The region card's box — one fixed size for every region, per breakpoint.
  * Sized for the longest region (East Asia & Pacific). Phones get a shorter card
  * that scrolls internally rather than a globe squeezed to a thumbnail.
+ *
+ * From lg the stage height follows the viewport, so the card is 470px or the
+ * stage minus 150px, whichever is smaller: a short laptop screen keeps ~150px
+ * of globe above the card and the card scrolls internally.
  */
 export const CARD_SLOT_CLASS =
-  'absolute inset-x-0 bottom-0 h-[380px] sm:h-[420px] lg:h-[470px]';
+  'absolute inset-x-0 bottom-0 h-[340px] sm:h-[400px] lg:h-[min(470px,calc(100%-150px))]';
 
 /** Clear space between the bottom of the shrunken globe zone and the card's top edge, in CSS px. */
 export const STAGE_GAP_PX = 8;

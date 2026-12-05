@@ -93,28 +93,22 @@ export interface PastOfficer {
   linkedin: string;
 }
 
-export interface EventItem {
-  id: string;
+/** The recurring general body meeting — lives in src/data/general.json. */
+export interface GeneralMeeting {
   title: string;
+  /** Free text, e.g. "Every Wednesday". */
   date: string;
-  displayDate: string;
+  /** Pre-formatted for display, e.g. "7:00 PM". */
+  time: string;
   location: string;
-  category: 'Case Comp' | 'Workshop' | 'Career' | 'Academic' | 'Social';
-  featured: boolean;
-  tag: string;
-  description: string;
-  speaker: string;
-  rsvps: number;
-  capacity: number;
 }
 
-export interface PastEventItem {
-  id: string;
+/** Shape of src/data/calendar.json — read it through src/lib/calendar.ts. */
+export interface CalendarConfig {
+  /** Shown as the iframe's accessible title. */
   title: string;
-  date: string;
-  category: string;
-  recap: string;
-  attendees: number;
+  /** Google Calendar embed URL; empty string shows a placeholder. */
+  embedUrl: string;
 }
 
 export interface CaseTrack {
@@ -174,7 +168,7 @@ export interface RegionEconomy {
  * A clickable macro-region on the hero Earth.
  *
  * Every figure is stored **pre-formatted as a string** ("$35.0T", "1.9%"), the
- * same way events.json stores `displayDate`. The numbers come from a single
+ * same way general.json stores the meeting `time`. The numbers come from a single
  * World Bank WDI release and are never recomputed here, so there is nothing for
  * the component to round, scale or localise — and no way for it to quietly
  * change a published value. An empty `indicators` array renders as "no data

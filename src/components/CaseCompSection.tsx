@@ -3,7 +3,7 @@ import { Trophy, Clock, Award, FileText, Download, Calendar, Users, Building, La
 import caseCompData from '../data/caseComp.json';
 import { RegistrationModal } from './RegistrationModal';
 import { Reveal, RevealItem } from './Reveal';
-import { BTN_LG, BTN_PRIMARY, CARD, CARD_FRAME, PILL } from '../lib/styles';
+import { CONTAINER, BTN_LG, BTN_PRIMARY, CARD, CARD_FRAME, PILL } from '../lib/styles';
 
 export const CaseCompSection: React.FC = () => {
   const [isRegModalOpen, setIsRegModalOpen] = useState(false);
@@ -47,7 +47,7 @@ export const CaseCompSection: React.FC = () => {
 
   return (
     <section id="case-comp" className="pt-12 sm:pt-16 pb-20 bg-white/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className={`${CONTAINER} space-y-16`}>
         
         {/* Section Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
@@ -73,15 +73,15 @@ export const CaseCompSection: React.FC = () => {
             </h3>
           </div>
 
-          {/* Timer Clock */}
-          <div className="flex items-center gap-3">
+          {/* Timer Clock: four equal columns across a phone, fixed-width boxes from sm */}
+          <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-3">
             {[
               { label: 'Days', val: timeLeft.days },
               { label: 'Hours', val: timeLeft.hours },
               { label: 'Mins', val: timeLeft.minutes },
               { label: 'Secs', val: timeLeft.seconds }
             ].map((unit, idx) => (
-              <div key={idx} className="bg-[#FDF8F1] rounded-xl px-3.5 py-2.5 text-center min-w-[64px]">
+              <div key={idx} className="bg-[#FDF8F1] rounded-xl px-2 sm:px-3.5 py-2.5 text-center min-w-0 sm:min-w-[64px]">
                 <div className="text-2xl font-black text-[#B03A40] leading-none">
                   {String(unit.val).padStart(2, '0')}
                 </div>
@@ -100,7 +100,7 @@ export const CaseCompSection: React.FC = () => {
           </button>
         </Reveal>
 
-        {/* Prize Pool Breakdown Grid ($10,000 Total) */}
+        {/* Prize Pool Breakdown Grid (total from caseComp.json's prizePoolTotal) */}
         <div className="space-y-6">
           <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>

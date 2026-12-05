@@ -52,7 +52,7 @@ If the Earth ever needs re-grading, the only levers are:
 
 ## Layout pattern: "bento grid"
 
-The dominant layout idiom throughout the site (explicitly named "Bento" in code comments, e.g. `HeroSection.tsx:67`, `App.tsx:49`) is a `grid grid-cols-1 md:grid-cols-12` (or similar) container of independent, rounded, padded flat cards (white fill on the cream page, no stroke or shadow), each spanning a subset of columns (`md:col-span-5`, `md:col-span-4`, etc.) to create an asymmetric magazine-style mosaic rather than a uniform grid. New sections/cards should follow this pattern for visual consistency:
+The dominant layout idiom throughout the site (explicitly named "Bento" in code comments, e.g. `HeroSection.tsx:67`, `App.tsx:49`) is a `grid grid-cols-1 md:grid-cols-12` (or similar) container of independent, rounded, padded flat cards (white fill on the cream page, no stroke or shadow), each spanning a subset of columns (`md:col-span-5`, `md:col-span-4`, etc.) to create an asymmetric magazine-style mosaic rather than a uniform grid. Where a 12-column split would squeeze a card below ~200px at tablet width (the hero bento row, the footer), use `md:grid-cols-2 lg:grid-cols-12` instead. Every section's outer wrapper is the shared `CONTAINER` constant from `src/lib/styles.ts` (1280px, widening to 1440px from `2xl`). On touch screens the shared `BTN_SM` and `BTN_ICON` grow via `pointer-coarse:`, and inputs use 16px text below `sm` so iOS doesn't zoom on focus. New sections/cards should follow this pattern for visual consistency:
 
 - Card shell: `` className={`${CARD} p-6 sm:p-8`} `` — never a hand-written class string. Clickable cards take `CARD_INTERACTIVE`; a card that brings its own background takes `CARD_FRAME_INTERACTIVE`.
 - "Solid accent" variant card (used sparingly for emphasis, e.g. hero's resources teaser, case comp's 1st place prize): `CARD_FRAME` plus `bg-[#B03A40]` and white text instead of the plain light variant.
@@ -99,7 +99,7 @@ Hover and press states come from the surface constants in `src/lib/styles.ts` (t
 - **Page transitions** — `AnimatePresence mode="wait"` in `App.tsx`. Direction comes from `siteConfig.navigation` order: a later tab enters from the right, an earlier one from the left.
 - **Modals and the mobile drawer** — each owns an internal `AnimatePresence`, so they animate both in and out.
 - **The hero's region card** — `RegionCard.tsx` scales open from its top-centre point beneath the globe while `EarthModel` dollies its camera out to make room, and collapses back into that point on close; picking another pin while it is open only crossfades its content. It is *not* a modal: no backdrop, no scroll lock, and it is positioned `absolute` inside the globe stage rather than `fixed` (see [KNOWN_ISSUES_AND_TECH_DEBT.md](./KNOWN_ISSUES_AND_TECH_DEBT.md) on transforms and containing blocks).
-- **Club photos** — always through `<Photo>` and the `BROLL` registry (`src/assets/broll.ts`), which carries each photo's alt text and focal point. Photos are flat surfaces like cards: the card radius, no stroke, no shadow.
+- **Club photos** — always through `<Photo>` and the image hub (`src/assets/images.ts`: `HOME_PHOTOS`, `ABOUT_PHOTOS`), which carries each photo's alt text and focal point. Photos are flat surfaces like cards: the card radius, no stroke, no shadow.
 
 Timings and easing belong in `src/lib/motion.ts`, not inline. Every variant collapses to zero duration and zero offset under `useReducedMotion()`.
 

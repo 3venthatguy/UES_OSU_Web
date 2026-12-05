@@ -51,11 +51,11 @@
     "action": "continuous_rotation",
     "stats": [
       {
-        "value": "650+",
+        "value": "50+",
         "label": "Active Student Members"
       },
       {
-        "value": "$10,000",
+        "value": "$",
         "label": "Case Comp Prize Pool"
       },
       {

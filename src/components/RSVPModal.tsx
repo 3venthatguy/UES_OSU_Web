@@ -32,15 +32,22 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&details=${encodeURIComponent(event.description)}&location=${encodeURIComponent(event.location)}`;
 
   return (
+    /*
+      Not `items-center`: a flex child centred that way can't be scrolled to
+      its top once it is taller than the screen. The panel centres itself with
+      `m-auto` instead, which collapses to 0 when it overflows, so the overlay
+      scrolls over the whole panel.
+    */
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex p-4 bg-black/60 backdrop-blur-xs overflow-y-auto overscroll-contain"
+      data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <motion.div
-        className={`${MODAL} p-6 sm:p-8 max-w-lg w-full relative space-y-6`}
+        className={`${MODAL} p-6 sm:p-8 max-w-lg w-full relative m-auto space-y-6`}
         initial={reduce ? undefined : { opacity: 0, y: 16, scale: 0.97 }}
         animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
         exit={reduce ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
@@ -49,6 +56,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
         
         <button
           onClick={onClose}
+          aria-label="Close"
           className={`absolute top-5 right-5 ${BTN_ICON}`}
         >
           <X className="w-5 h-5" />
@@ -60,7 +68,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
               <span className={`${PILL} bg-[#B03A40] text-[#FFFDF9]`}>
                 {event.category}
               </span>
-              <h3 className="text-xl font-bold text-[#1C1817] leading-snug">
+              <h3 className="text-xl font-bold text-[#1C1817] leading-snug pr-10">
                 RSVP for {event.title}
               </h3>
               <div className="space-y-1 text-xs text-[#524B47]">
@@ -121,7 +129,7 @@ const RSVPModalContent: React.FC<{ event: EventItem; onClose: () => void }> = ({
             <div className="space-y-1">
               <h3 className="text-xl font-bold text-[#1C1817]">You're Confirmed!</h3>
               <p className="text-xs text-[#524B47]">
-                A calendar invitation and confirmation receipt has been sent to <span className="font-bold">{formData.email}</span>.
+                A calendar invitation and confirmation receipt has been sent to <span className="font-bold break-all">{formData.email}</span>.
               </p>
             </div>
 

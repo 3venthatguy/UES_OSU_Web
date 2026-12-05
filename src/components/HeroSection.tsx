@@ -3,7 +3,10 @@ import { motion, useReducedMotion } from 'motion/react';
 import { EarthModel } from './EarthModel';
 import { Trophy, Calendar, ArrowRight } from 'lucide-react';
 import siteConfig from '../data/siteConfig.json';
-import { BTN_BASE, BTN_MD, BTN_NEUTRAL, BTN_PRIMARY, BTN_SM, CARD, CARD_FRAME } from '../lib/styles';
+import generalData from '../data/general.json';
+import caseCompData from '../data/caseComp.json';
+import type { GeneralMeeting } from '../types';
+import { CONTAINER, BTN_BASE, BTN_MD, BTN_NEUTRAL, BTN_PRIMARY, BTN_SM, CARD, CARD_FRAME } from '../lib/styles';
 import { Reveal, RevealItem, RevealGate, useSettleTransform } from './Reveal';
 import {
   heroGlobe,
@@ -15,7 +18,7 @@ import {
   HERO_INTRO_MAX_MS,
 } from '../lib/motion';
 import { Photo } from './Photo';
-import { BROLL } from '../assets/broll';
+import { HOME_PHOTOS } from '../assets/images';
 import { HERO_ROW_CLASS, STAGE_CLASS } from '../lib/heroStage';
 
 /**
@@ -42,6 +45,14 @@ import { HERO_ROW_CLASS, STAGE_CLASS } from '../lib/heroStage';
  */
 
 const HEADLINE_LINES = siteConfig.hero.headline_lines;
+
+/** Weekly general meeting, from general.json — the same record the Events page shows. */
+const MEETING: GeneralMeeting = generalData.generalMeeting;
+/** "Every Wednesday" → "WED" for the date tile; falls back to "WKLY" if no weekday is named. */
+const MEETING_DAY =
+  MEETING.date.match(/(mon|tue|wed|thu|fri|sat|sun)[a-z]*/i)?.[1].toUpperCase() ?? 'WKLY';
+/** "7:00 PM" → "7PM"; dropping ":00" keeps it inside the 48px tile. */
+const MEETING_HOUR = MEETING.time.replace(':00', '').replace(/\s+/g, '');
 
 /**
  * Whether the sequence has already run in this session.
@@ -96,7 +107,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
       {/* Background Decorative Soft Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#B03A400A_1px,transparent_1px),linear-gradient(to_bottom,#B03A400A_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
+      <div className={`${CONTAINER} relative z-10 space-y-12`}>
         {/*
           Launch Sequence Container.
 
@@ -128,7 +139,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
             <motion.div variants={heroPhotoFrame(reduce)} className="lg:flex-1 lg:min-h-0">
               <motion.div variants={heroPhotoZoom(reduce)} className="lg:h-full">
                 <Photo
-                  photo={BROLL.panelRealTalk}
+                  photo={HOME_PHOTOS.panelRealTalk}
                   priority
                   className="w-full aspect-[4/3] lg:aspect-auto lg:h-full"
                 />
@@ -150,7 +161,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                 width: the full content width while the columns are stacked,
                 about 45% of the viewport once they sit side by side at lg.
               */}
-              <h1 className="font-sans font-black uppercase tracking-tight leading-[1.05] text-[clamp(1.75rem,7vw,3.25rem)] lg:text-[clamp(1.75rem,3.5vw,3.1rem)] text-[#B03A40]">
+              <h1 className="font-sans font-black uppercase tracking-tight leading-[1.05] text-[clamp(1.5rem,7vw,3.25rem)] lg:text-[clamp(1.75rem,3.5vw,3.1rem)] text-[#B03A40]">
                 {HEADLINE_LINES.map((line, index) => (
                   <span key={line} className="block overflow-hidden">
                     <motion.span
@@ -179,7 +190,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
                     className={`${BTN_PRIMARY} ${BTN_MD}`}
                   >
                     <Trophy className="w-4 h-4 text-[#F07B41]" />
-                    <span>2026 Case Comp ($10k)</span>
+                    <span>Case Comp ({caseCompData.prizePoolTotal} Prize)</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
@@ -226,59 +237,49 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         </motion.div>
 
         {/* Hero Bento Grid Highlights Row */}
-        <Reveal stagger className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-6">
+        {/* Two columns at md (the third card spans both), the 5/4/3 split from lg. */}
+        <Reveal stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 pt-6">
 
           {/* Bento Card 1: Mission & Membership Metrics */}
-          <RevealItem className={`md:col-span-5 ${CARD} p-6 sm:p-8 flex flex-col justify-between space-y-6`}>
+          <RevealItem className={`lg:col-span-5 ${CARD} p-6 sm:p-8 flex flex-col justify-between space-y-6`}>
             <div className="space-y-3">
               <span className="text-[10px] uppercase tracking-widest font-bold text-[#F07B41]">Our Mission</span>
               <h3 className="text-2xl font-bold text-[#B03A40] leading-tight">
                 Empowering students through rigorous analytical discourse and professional development.
               </h3>
               <p className="text-sm text-[#524B47] leading-relaxed">
-                Bridging the gap between theoretical economics and real-world policy & finance for over 500 undergraduate members.
+                Bridging the gap between theoretical economics and real-world policy & finance for {generalData.activeMembers} undergraduate members.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t-2 border-[#1C1817]">
               <div>
-                <div className="text-2xl font-black text-[#B03A40]">500+</div>
+                <div className="text-2xl font-black text-[#B03A40]">{generalData.activeMembers}</div>
                 <div className="text-[11px] font-semibold text-[#605753] uppercase tracking-wider">Active Members</div>
               </div>
               <div>
-                <div className="text-2xl font-black text-[#F07B41]">$10,000</div>
+                <div className="text-2xl font-black text-[#F07B41]">{caseCompData.prizePoolTotal}</div>
                 <div className="text-[11px] font-semibold text-[#605753] uppercase tracking-wider">Case Comp Pool</div>
               </div>
             </div>
           </RevealItem>
 
           {/* Bento Card 2: Featured Events Preview */}
-          <RevealItem className={`md:col-span-4 ${CARD} p-6 sm:p-8 flex flex-col justify-between space-y-4`}>
+          <RevealItem className={`lg:col-span-4 ${CARD} p-6 sm:p-8 flex flex-col justify-between space-y-4`}>
             <div>
               <span className="text-[10px] uppercase tracking-widest font-bold text-[#F07B41] mb-4 block">
-                Upcoming Spotlight
+                Weekly Meeting
               </span>
-              <div className="space-y-4">
-                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1]">
-                  <div className="w-12 h-12 rounded-lg bg-[#B03A40]/10 flex flex-col items-center justify-center text-[#B03A40] font-bold shrink-0">
-                    <span className="text-[10px]">OCT</span>
-                    <span className="text-base leading-none">18</span>
-                  </div>
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-[#1C1817]">National Case Comp Kickoff</h4>
-                    <p className="text-[11px] text-[#605753]">Auditorium A • 6:00 PM</p>
-                  </div>
+              <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1]">
+                <div className="w-12 h-12 rounded-lg bg-[#B03A40]/10 flex flex-col items-center justify-center text-[#B03A40] font-bold shrink-0">
+                  <span className="text-[10px]">{MEETING_DAY}</span>
+                  <span className="text-sm leading-none">{MEETING_HOUR}</span>
                 </div>
-
-                <div className="flex items-center gap-4 p-2.5 rounded-xl bg-[#FDF8F1]">
-                  <div className="w-12 h-12 rounded-lg bg-[#F07B41]/10 flex flex-col items-center justify-center text-[#F07B41] font-bold shrink-0">
-                    <span className="text-[10px]">OCT</span>
-                    <span className="text-base leading-none">28</span>
-                  </div>
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-[#1C1817]">Federal Reserve Policy Panel</h4>
-                    <p className="text-[11px] text-[#605753]">Economics Hall • 4:30 PM</p>
-                  </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-[#1C1817]">{MEETING.title}</h4>
+                  <p className="text-[11px] text-[#605753]">
+                    {MEETING.location} • {MEETING.date}, {MEETING.time}
+                  </p>
                 </div>
               </div>
             </div>
@@ -293,7 +294,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           </RevealItem>
 
           {/* Bento Card 3: High Impact Solid Accent Box */}
-          <RevealItem className={`md:col-span-3 ${CARD_FRAME} bg-[#B03A40] p-6 sm:p-8 text-white flex flex-col justify-between space-y-6`}>
+          <RevealItem className={`md:col-span-2 lg:col-span-3 ${CARD_FRAME} bg-[#B03A40] p-6 sm:p-8 text-white flex flex-col justify-between space-y-6`}>
             <span className="text-[10px] uppercase tracking-widest font-bold text-[#FFD3B5]">
               Active Resources
             </span>

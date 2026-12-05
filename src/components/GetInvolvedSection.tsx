@@ -1,24 +1,11 @@
 import React, { useState } from 'react';
-import confetti from 'canvas-confetti';
-import { Sparkles, Send, CheckCircle2, ChevronDown, ChevronUp, Search, HelpCircle, Mail, User, ShieldCheck } from 'lucide-react';
+import { Sparkles, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Mail, ArrowUpRight } from 'lucide-react';
 import faqsData from '../data/faqs.json';
 import { Reveal, RevealItem } from './Reveal';
-import { BTN_ACCENT, BTN_MD, BTN_NEUTRAL, BTN_SM, CARD, INPUT, INPUT_SM, PILL } from '../lib/styles';
+import { contact, contactMailto, getSocialIcon, socials } from '../lib/contact';
+import { CONTAINER, CARD, FOCUS, PILL } from '../lib/styles';
 
 export const GetInvolvedSection: React.FC = () => {
-  // Application Form State
-  const [appForm, setAppForm] = useState({
-    fullName: '',
-    email: '',
-    gradYear: '2027',
-    major: 'Economics',
-    committee: 'Academic Affairs',
-    statement: '',
-    agreed: false
-  });
-
-  const [submitted, setSubmitted] = useState(false);
-
   // FAQ Accordion State
   const [activeFaq, setActiveFaq] = useState<string | null>('faq-1');
   const [faqSearch, setFaqSearch] = useState<string>('');
@@ -34,23 +21,9 @@ export const GetInvolvedSection: React.FC = () => {
     return matchesCat && matchesSearch;
   });
 
-  const handleAppSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!appForm.fullName || !appForm.email || !appForm.agreed) return;
-
-    confetti({
-      particleCount: 100,
-      spread: 60,
-      origin: { y: 0.6 },
-      colors: ['#F07B41', '#B03A40', '#842329']
-    });
-
-    setSubmitted(true);
-  };
-
   return (
     <section id="get-involved" className="pt-12 sm:pt-16 pb-20 bg-[#FDF8F1]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className={`${CONTAINER} space-y-16`}>
         
         {/* Section Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
@@ -61,11 +34,11 @@ export const GetInvolvedSection: React.FC = () => {
             Get Involved with UES
           </h2>
           <p className="text-base sm:text-lg text-[#524B47] leading-relaxed">
-            Become an active member or apply for committee leadership roles to shape the undergraduate economics experience.
+            Membership is open to every student. Come to a meeting and follow our socials to stay in the loop.
           </p>
         </Reveal>
 
-        {/* Membership Application Form & Info Box - Bento Layout */}
+        {/* Why Join & Socials - Bento Layout */}
         <Reveal stagger className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           {/* Left Info Panel - Bento Card */}
@@ -100,147 +73,57 @@ export const GetInvolvedSection: React.FC = () => {
             </div>
           </RevealItem>
 
-          {/* Right Application Form - Bento Card */}
-          <RevealItem className={`lg:col-span-7 ${CARD} p-6 sm:p-8`}>
-            {!submitted ? (
-              <form onSubmit={handleAppSubmit} className="space-y-6">
-                <div className="space-y-1">
-                  <h3 className="text-xl font-bold text-[#2D0A0C]">
-                    Student Membership & Committee Form
-                  </h3>
-                  <p className="text-xs text-[#605753]">
-                    Fill in your details below to activate your general membership and express committee interest.
-                  </p>
-                </div>
+          {/* Right Socials Panel - Bento Card. Links come from contact.json, same as the footer. */}
+          <RevealItem className={`lg:col-span-7 ${CARD} p-6 sm:p-8 space-y-6`}>
+            <div className="space-y-1">
+              <h3 className="text-xl font-bold text-[#2D0A0C]">
+                Follow & Connect With UES
+              </h3>
+              <p className="text-xs text-[#605753]">
+                No application needed: just show up to a general body meeting. Follow us for meeting updates, event announcements, and officer openings.
+              </p>
+            </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-[#2D0A0C] mb-1">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Alex Rivera"
-                      value={appForm.fullName}
-                      onChange={(e) => setAppForm({ ...appForm, fullName: e.target.value })}
-                      className={`${INPUT} ${INPUT_SM}`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#2D0A0C] mb-1">
-                      University Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="a.rivera@university.edu"
-                      value={appForm.email}
-                      onChange={(e) => setAppForm({ ...appForm, email: e.target.value })}
-                      className={`${INPUT} ${INPUT_SM}`}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-[#2D0A0C] mb-1">
-                      Primary Major / Field *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Economics & Applied Math"
-                      value={appForm.major}
-                      onChange={(e) => setAppForm({ ...appForm, major: e.target.value })}
-                      className={`${INPUT} ${INPUT_SM}`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#2D0A0C] mb-1">
-                      Expected Graduation Year *
-                    </label>
-                    <select
-                      value={appForm.gradYear}
-                      onChange={(e) => setAppForm({ ...appForm, gradYear: e.target.value })}
-                      className={`${INPUT} ${INPUT_SM}`}
+            <ul className="space-y-3">
+              {socials.map((social) => {
+                const Icon = getSocialIcon(social)!;
+                return (
+                  <li key={social.id}>
+                    <a
+                      href={social.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`UES on ${social.label}`}
+                      className={`group flex items-center gap-4 p-4 rounded-xl bg-[#FDF8F1] hover:bg-[#F3E9DC] transition-colors ${FOCUS}`}
                     >
-                      <option value="2026">2026</option>
-                      <option value="2027">2027</option>
-                      <option value="2028">2028</option>
-                      <option value="2029">2029</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#2D0A0C] mb-1">
-                    Preferred Committee Track Interest
-                  </label>
-                  <select
-                    value={appForm.committee}
-                    onChange={(e) => setAppForm({ ...appForm, committee: e.target.value })}
-                    className={`${INPUT} ${INPUT_SM}`}
-                  >
-                    <option value="Academic Affairs">Academic Affairs (Tutoring & Workshops)</option>
-                    <option value="Case Comp Operations">Case Competition Operations</option>
-                    <option value="Corporate Relations">Corporate Relations & Career Night</option>
-                    <option value="Research & Publications">Research Journal Editorial Team</option>
-                    <option value="Marketing & Community">Marketing & Media Strategy</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#2D0A0C] mb-1">
-                    Brief Statement of Interest (Optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Tell us what you hope to gain or contribute to UES..."
-                    value={appForm.statement}
-                    onChange={(e) => setAppForm({ ...appForm, statement: e.target.value })}
-                    className={`${INPUT} ${INPUT_SM}`}
-                  />
-                </div>
-
-                <label className="flex items-center gap-2 text-xs text-[#524B47] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={appForm.agreed}
-                    onChange={(e) => setAppForm({ ...appForm, agreed: e.target.checked })}
-                    className="rounded-sm border-2 border-[#1C1817] text-[#B03A40] focus:ring-[#1C1817]"
-                  />
-                  <span>I agree to receive UES event announcements and newsletter updates.</span>
-                </label>
-
-                <button
-                  type="submit"
-                  className={`${BTN_ACCENT} w-full px-5 py-3.5 text-xs`}
+                      <span className="w-10 h-10 rounded-xl bg-[#B03A40]/10 text-[#B03A40] flex items-center justify-center shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-[#2D0A0C]">{social.label}</span>
+                        <span className="block text-xs text-[#605753] truncate">{social.handle}</span>
+                      </span>
+                      <ArrowUpRight className="w-4 h-4 text-[#B03A40] shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </a>
+                  </li>
+                );
+              })}
+              <li>
+                <a
+                  href={contactMailto}
+                  className={`group flex items-center gap-4 p-4 rounded-xl bg-[#FDF8F1] hover:bg-[#F3E9DC] transition-colors ${FOCUS}`}
                 >
-                  <Send className="w-4 h-4" />
-                  <span>Submit Membership Application</span>
-                </button>
-              </form>
-            ) : (
-              <div className="text-center py-12 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-[#10B981]/10 text-[#10B981] flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-10 h-10" />
-                </div>
-                <h3 className="text-2xl font-black text-[#2D0A0C]">Application Received!</h3>
-                <p className="text-xs sm:text-sm text-[#524B47] max-w-sm mx-auto">
-                  Welcome to UES, <span className="font-bold text-[#2D0A0C]">{appForm.fullName}</span>! Check <span className="font-bold">{appForm.email}</span> for your welcome packet and committee onboarding dates.
-                </p>
-                <button
-                  onClick={() => setSubmitted(false)}
-                  className={`${BTN_NEUTRAL} ${BTN_SM}`}
-                >
-                  Submit Another Application
-                </button>
-              </div>
-            )}
+                  <span className="w-10 h-10 rounded-xl bg-[#F07B41]/10 text-[#F07B41] flex items-center justify-center shrink-0">
+                    <Mail className="w-5 h-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold text-[#2D0A0C]">Email</span>
+                    <span className="block text-xs text-[#605753] break-all">{contact.email}</span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#B03A40] shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+              </li>
+            </ul>
           </RevealItem>
         </Reveal>
 

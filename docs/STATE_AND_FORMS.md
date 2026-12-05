@@ -25,22 +25,20 @@ const handleSubmit = (e: React.FormEvent) => {
 
 | Form | Component | Required fields (client-side only, `required` HTML attr + a JS guard) | Side effect on submit |
 |---|---|---|---|
-| Membership application | `GetInvolvedSection.tsx` | `fullName`, `email`, `agreed` checkbox | `canvas-confetti` burst, static confirmation copy |
 | Case comp team registration | `RegistrationModal.tsx` | `teamName`, `leadName`, `leadEmail`, `agreedToRules` checkbox | `canvas-confetti` burst, fabricates a fake reference ID (`UES-2026-XXXXXX`, purely `Math.random()`, not from any backend) |
-| Event RSVP | `RSVPModal.tsx` | `name`, `email` | No confetti; shows a real, working "Add to Google Calendar" deep link built from the event's own data |
 | Newsletter signup | `Footer.tsx` | non-empty email | Static "Subscribed!" message |
 
 **Consequences to be aware of:**
 
 - Refreshing the page or renavigating away and back resets all form state — nothing survives even in `localStorage`/`sessionStorage`.
 - Validation is minimal (HTML5 `required` + `type="email"` pattern matching + a couple of manual empty-string/false checks) — there is no format validation beyond the browser's native email input checking, no duplicate-submission prevention, no rate limiting, no server-side validation (because there's no server).
-- If a real backend is ever integrated, every one of these four `handleSubmit` functions is the exact point to replace `setSubmitted(true)` with an actual async request (with loading/error states added, which don't currently exist anywhere in the app — there is no loading spinner or error-message UI pattern established yet to copy from).
+- If a real backend is ever integrated, every one of these three `handleSubmit` functions is the exact point to replace `setSubmitted(true)` with an actual async request (with loading/error states added, which don't currently exist anywhere in the app — there is no loading spinner or error-message UI pattern established yet to copy from).
 
 ## Modal pattern
 
-Three modals exist (`RegistrationModal`, `RSVPModal`, officer bio modal inline in `AboutSection`), and they share a consistent but **not extracted into a shared component** pattern:
+Two modals exist (`RegistrationModal`, officer bio modal inline in `AboutSection`), and they share a consistent but **not extracted into a shared component** pattern:
 
-- Rendered conditionally based on either a boolean (`RegistrationModal`'s `isOpen`) or a nullable data object (`RSVPModal`'s `event`, `AboutSection`'s `activeOfficerModal`) being non-null.
+- Rendered conditionally based on either a boolean (`RegistrationModal`'s `isOpen`) or a nullable data object (`AboutSection`'s `activeOfficerModal`) being non-null.
 - Fixed full-screen backdrop: a `motion.div` with `fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs`, fading in/out inside the modal's own `AnimatePresence`. The card inside fades and lifts.
 - Modal bodies mount only while open, so form state resets on every open, and each calls `useScrollLock(true)` (`src/lib/useScrollLock.ts`) to freeze the page behind them.
 - Content card: `bg-[#FFFDF9] border ... rounded-3xl p-6 sm:p-8 ... shadow-2xl relative`.
@@ -51,6 +49,5 @@ Three modals exist (`RegistrationModal`, `RSVPModal`, officer bio modal inline i
 
 Some components compute values on every render rather than storing them in state — worth knowing so you don't "fix" a missing `useState` that was actually intentional:
 
-- `EventsSection.tsx`: `filteredUpcoming` (category + search filter) is recomputed inline on every render from `eventsData.upcoming`, not memoized. Fine at this data size (4 events); would need `useMemo` if the dataset grew significantly.
 - `ResourcesSection.tsx`: the entire policy simulator's outputs (`gdpGrowth`, `inflationRate`, `unemployment`, `statusBadge`) are pure functions of the four slider `useState` values, recomputed on every render (`ResourcesSection.tsx:14-29`) — again, fine given the trivial computation cost.
 - `CaseCompSection.tsx`: the only value that's genuinely `useState` + `useEffect`-driven (rather than purely derived) is the countdown `timeLeft`, because it needs a `setInterval` ticking independently of any prop/state change.

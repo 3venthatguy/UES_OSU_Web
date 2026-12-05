@@ -1,31 +1,17 @@
 /**
- * Officer headshot registry, keyed by slug.
+ * Officer headshot lookup.
  *
- * An officer's `id` in `src/data/officers.json` *is* their photo's filename —
- * `"id": "devarth-patel"` resolves to `src/assets/profiles/devarth-patel.webp`.
- * Adding an officer therefore means dropping a file in that folder and using its
- * name as the id; no URL to paste and no edit to this module.
+ * The headshots themselves are registered in `src/assets/images.ts`
+ * (`PROFILE_PHOTOS`), alongside every other image on the site. An officer's `id`
+ * in `src/data/officers.json` *is* their photo's filename: `"id": "devarth-patel"`
+ * resolves to `src/assets/profiles/devarth-patel.webp`.
  *
  * The photos live under `src/` rather than `public/` so Vite fingerprints them.
  * That matters on replacement: swapping in a new headshot under the same name
  * yields a new hashed URL, where a fixed `/assets/profiles/x.webp` path would
  * keep serving whatever browsers had already cached.
  */
-
-// Eager so every headshot is resolved at build time — the About grid renders all
-// of them at once, so there is nothing to gain from deferring. Extensions beyond
-// .webp are matched too, so a future .jpg or .avif drop-in still lands.
-const modules = import.meta.glob('../assets/profiles/*.{webp,jpg,jpeg,png,avif}', {
-  eager: true,
-  import: 'default',
-}) as Record<string, string>;
-
-const photosBySlug: Record<string, string> = Object.fromEntries(
-  Object.entries(modules).map(([path, url]) => [
-    path.split('/').pop()!.replace(/\.[^.]+$/, ''),
-    url,
-  ]),
-);
+import { PROFILE_PHOTOS } from '../assets/images';
 
 /**
  * Bundled URL for an officer's headshot, or `undefined` when no file matches the
@@ -33,11 +19,11 @@ const photosBySlug: Record<string, string> = Object.fromEntries(
  * image — a misnamed or missing file should degrade visibly, not silently.
  */
 export function getProfilePhoto(id: string): string | undefined {
-  return photosBySlug[id];
+  return PROFILE_PHOTOS[id];
 }
 
 /** Every slug with a photo on disk. Useful for spotting unmatched ids. */
-export const profilePhotoSlugs: string[] = Object.keys(photosBySlug);
+export const profilePhotoSlugs: string[] = Object.keys(PROFILE_PHOTOS);
 
 /** "Devarth Patel" → "DP". Falls back to one letter for single-word names. */
 export function getInitials(name: string): string {

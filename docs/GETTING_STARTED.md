@@ -71,5 +71,5 @@ Runs `rm -rf dist server.js`. Note: `server.js` does not exist in this repo — 
 ## Common pitfalls
 
 - **Editing `src/data/*.json` doesn't show up on a live site without a rebuild.** The dev server will hot-reload it locally, but production content changes require `npm run build` + redeploy — there's no CMS/runtime fetch. See [DATA_AND_CONTENT.md](./DATA_AND_CONTENT.md).
-- **Forms don't actually submit anywhere.** If you're testing the membership form, RSVP modal, or case comp registration and wondering where the data went — nowhere. It's UI-only. See [STATE_AND_FORMS.md](./STATE_AND_FORMS.md).
+- **Forms don't actually submit anywhere.** If you're testing the RSVP modal, newsletter signup, or case comp registration and wondering where the data went — nowhere. It's UI-only. See [STATE_AND_FORMS.md](./STATE_AND_FORMS.md).
 - **The 3D model requires WebGL.** `EarthModel.tsx` degrades rather than crashes in environments without WebGL support (e.g. some headless/CI browser contexts): the `WebGLRenderer` construction is guarded, so the hero renders an empty canvas and — importantly — still calls `markModelReady()` so the splash screen lifts. Headless runs need SwiftShader flags (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`) to exercise the real path.

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { UESLogo } from './UESLogo';
 import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
 import siteConfig from '../data/siteConfig.json';
-import { BTN_ACCENT, BTN_MD, BTN_SM, FOCUS } from '../lib/styles';
+import { CONTAINER, BTN_ACCENT, BTN_MD, BTN_SM, FOCUS } from '../lib/styles';
 
 interface NavbarProps {
   activeSection: string;
@@ -23,6 +23,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Escape closes the mobile drawer.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   const handleNavClick = (id: string) => {
     onNavigate(id);
     setMobileMenuOpen(false);
@@ -40,14 +50,20 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         `justify-between` only centred it when the two happened to match, which
         they never did.
       */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
+      <div className={`${CONTAINER} flex items-center gap-4`}>
         {/* Left rail: UES Logo */}
         <div className="flex-1 min-w-0 flex justify-start">
           <button
             onClick={() => handleNavClick('hero')}
+            aria-label="Undergraduate Economics Society, home"
             className={`rounded-xl p-1 transition-opacity hover:opacity-90 ${FOCUS}`}
           >
-            <UESLogo size="md" />
+            {/*
+              The wordmark is ~180px wide. It doesn't fit beside Join + the
+              hamburger on a phone, nor beside the link pill between lg and xl,
+              so it shows only from sm to lg and again from xl.
+            */}
+            <UESLogo size="md" wordmarkClassName="hidden sm:flex lg:hidden xl:flex" />
           </button>
         </div>
 
@@ -91,6 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className={`lg:hidden p-2 rounded-xl text-[#1C1817] bg-white hover:bg-[#FDF8F1] ${FOCUS}`}
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -107,7 +124,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="flex flex-col gap-2 py-6">
+            {/* Capped to the screen so it scrolls on a landscape phone instead of running off the bottom. */}
+            <div data-lenis-prevent className="flex flex-col gap-2 py-6 max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain">
             {siteConfig.navigation.centerLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (

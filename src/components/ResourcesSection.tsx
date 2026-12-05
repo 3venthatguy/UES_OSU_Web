@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { BookOpen, Download, FileText, Sliders, TrendingUp, DollarSign, Activity, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import resourcesData from '../data/resources.json';
 import { Reveal, RevealItem } from './Reveal';
-import { CARD, CARD_INTERACTIVE, PILL } from '../lib/styles';
+import { CONTAINER, CARD, CARD_INTERACTIVE, PILL } from '../lib/styles';
 
 export const ResourcesSection: React.FC = () => {
   // Simulator Controls State
@@ -32,7 +32,7 @@ export const ResourcesSection: React.FC = () => {
 
   return (
     <section id="resources" className="pt-12 sm:pt-16 pb-20 bg-white/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className={`${CONTAINER} space-y-16`}>
         
         {/* Section Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
@@ -90,7 +90,7 @@ export const ResourcesSection: React.FC = () => {
                   <a
                     href={res.downloadUrl}
                     onClick={(e) => { e.preventDefault(); alert(`Downloading ${res.title} (${res.format})`); }}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#B03A40] hover:text-[#842329]"
+                    className="inline-flex items-center gap-1 py-2 -my-2 text-xs font-bold text-[#B03A40] hover:text-[#842329]"
                   >
                     <span>Download</span>
                     <Download className="w-3.5 h-3.5" />
@@ -205,42 +205,42 @@ export const ResourcesSection: React.FC = () => {
             {/* Right Results & Graph Column */}
             <div className="lg:col-span-7 space-y-6 flex flex-col justify-between">
               
-              {/* Output Metrics Grid */}
-              <div className="grid grid-cols-3 gap-4">
-                <div className="bg-[#FDF8F1] rounded-xl p-4 text-center">
+              {/* Output Metrics Grid: stacked on narrow phones, where three tiles can't hold the values */}
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 sm:gap-4">
+                <div className="bg-[#FDF8F1] rounded-xl p-3 sm:p-4 text-center min-w-0">
                   <div className="text-[10px] font-bold text-[#605753] uppercase">Real GDP Growth</div>
-                  <div className="text-2xl font-black text-[#B03A40] mt-1">{gdpGrowth}%</div>
+                  <div className="text-xl sm:text-2xl font-black text-[#B03A40] mt-1">{gdpGrowth}%</div>
                   <span className="text-[10px] text-[#605753]">Target: +2.5%</span>
                 </div>
 
-                <div className="bg-[#FDF8F1] rounded-xl p-4 text-center">
+                <div className="bg-[#FDF8F1] rounded-xl p-3 sm:p-4 text-center min-w-0">
                   <div className="text-[10px] font-bold text-[#605753] uppercase">CPI Inflation</div>
-                  <div className="text-2xl font-black text-[#F07B41] mt-1">{inflationRate}%</div>
+                  <div className="text-xl sm:text-2xl font-black text-[#F07B41] mt-1">{inflationRate}%</div>
                   <span className="text-[10px] text-[#605753]">Target: 2.0%</span>
                 </div>
 
-                <div className="bg-[#FDF8F1] rounded-xl p-4 text-center">
+                <div className="bg-[#FDF8F1] rounded-xl p-3 sm:p-4 text-center min-w-0">
                   <div className="text-[10px] font-bold text-[#605753] uppercase">Unemployment</div>
-                  <div className="text-2xl font-black text-[#2D0A0C] mt-1">{unemployment}%</div>
+                  <div className="text-xl sm:text-2xl font-black text-[#2D0A0C] mt-1">{unemployment}%</div>
                   <span className="text-[10px] text-[#605753]">NAIRU: 4.2%</span>
                 </div>
               </div>
 
               {/* SVG AD-AS Curve Graph */}
               <div className="bg-[#FDF8F1] rounded-xl p-5 space-y-2">
-                <div className="flex justify-between items-center text-xs font-bold text-[#2D0A0C]">
+                <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 text-xs font-bold text-[#2D0A0C]">
                   <span>Aggregate Demand & Supply Model (AD / AS)</span>
                   <span className="text-[10px] text-[#524B47] font-normal">{statusBadge.desc}</span>
                 </div>
 
-                <div className="w-full h-48 bg-white rounded-xl relative p-3 flex items-center justify-center">
+                <div className="w-full h-48 sm:h-56 lg:h-64 bg-white rounded-xl relative p-3 flex items-center justify-center">
                   <svg className="w-full h-full" viewBox="0 0 300 160">
                     {/* Axes */}
                     <line x1="30" y1="130" x2="280" y2="130" stroke="#B03A40" strokeOpacity="0.2" strokeWidth="2" />
                     <line x1="30" y1="20" x2="30" y2="130" stroke="#B03A40" strokeOpacity="0.2" strokeWidth="2" />
 
                     <text x="15" y="25" fontSize="9" fill="#524B47" fontWeight="bold">Price (P)</text>
-                    <text x="230" y="145" fontSize="9" fill="#524B47" fontWeight="bold">Real Output (Y)</text>
+                    <text x="280" y="145" textAnchor="end" fontSize="9" fill="#524B47" fontWeight="bold">Real Output (Y)</text>
 
                     {/* Long Run AS Curve (LRAS Vertical) */}
                     <line x1="160" y1="20" x2="160" y2="130" stroke="#605753" strokeWidth="1.5" strokeDasharray="4 4" />

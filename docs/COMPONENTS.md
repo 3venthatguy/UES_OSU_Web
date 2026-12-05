@@ -35,7 +35,7 @@ Fixed-position header, always mounted regardless of page.
 Presentational-only, no state, no data fetching.
 
 - **Props:** `className?`, `showText?` (default `true`), `size?: 'sm' | 'md' | 'lg' | 'xl'` (default `'md'`), `textColor?` (default `text-[#2D0A0C]`).
-- Renders the logo image from `ASSETS.logo.jpeg` plus an optional wordmark. At `size="sm"` the wordmark is suppressed even if `showText` is true (`UESLogo.tsx:36`).
+- Renders the logo image from `LOGO.jpeg` (`src/assets/images.ts`) plus an optional wordmark. At `size="sm"` the wordmark is suppressed even if `showText` is true (`UESLogo.tsx:36`).
 - Used by both `Navbar` and `Footer` (Footer passes `textColor="text-white"` for its dark background).
 
 ---
@@ -45,16 +45,16 @@ Presentational-only, no state, no data fetching.
 Landing page hero.
 
 - **Props:** `onNavigate: (id: string) => void`.
-- Composition of `siteConfig.json` copy + `EarthModel` + three "bento" info cards (mission/membership stats, upcoming-events preview with **two hardcoded events** that are NOT pulled from `events.json`, and a resources teaser).
+- Composition of `siteConfig.json` copy + `EarthModel` + three "bento" info cards (mission/membership stats, a "Weekly Meeting" card read from `general.json`'s `generalMeeting`, and a resources teaser).
 - **Layout:** two columns from `lg` (`6/6`, then `7/5` from `xl`), stacked below `lg` with the photo first. From `lg` the row is **one screen tall** (`HERO_ROW_CLASS`: `100svh` minus the navbar and padding, clamped 620–780px), so the title, subtitle and buttons always sit above the fold.
-  - **Left:** the `PanelRealTalk` club photo (`<Photo priority>` from the `BROLL` registry; `aspect-[4/3]` while stacked, and from `lg` it takes whatever height the text leaves — a short screen gets a wider crop, not a clipped button row), the two-line H1 (`hero.headline_lines`), then the subheading beside the two CTA buttons from `xl` (stacked under it below that).
+  - **Left:** the `PanelRealTalk` club photo (`<Photo priority>` from `HOME_PHOTOS` in `src/assets/images.ts`; `aspect-[4/3]` while stacked, and from `lg` it takes whatever height the text leaves — a short screen gets a wider crop, not a clipped button row), the two-line H1 (`hero.headline_lines`), then the subheading beside the two CTA buttons from `xl` (stacked under it below that).
   - **Right — the globe stage:** a box holding `EarthModel` (`STAGE_CLASS` in `src/lib/heroStage.ts`: fixed while stacked, the full row height from `lg`). It never changes size while a region is open; the region card opens *inside* it and the camera dollies out to make room, so the page around it never reflows.
   - The H1's size is a clamp on the **column**, not the page (`7vw` while stacked, `3.5vw` from `lg`), so the longer line — "Fostering Tomorrow's" — never wraps. If the copy is lengthened, those vw terms are what to lower.
 - **Launch sequence — the one piece of real state here.** The splash is an overlay, not a gate, so this section is fully painted (model loaded, globe spinning) before the curtain lifts. The top block therefore holds itself hidden until the `RevealGate` context opens (`splashDone && pageEntered` in `App.tsx`), then plays once: the photo wipes up out of its bottom edge (a `clip-path` on the outer wrapper) while easing back from a slight push-in (a `scale` on the inner one) → each title line rises out of its own `overflow-hidden` mask a beat apart → the globe grows about its centre → subheading and buttons. Timings live in `src/lib/motion.ts` (`heroIntro`, `heroPhotoFrame`, `heroPhotoZoom`, `heroHeadlineLine`, `heroGlobe`, `heroTail`); the globe's beat deliberately overruns all the others.
   - A **module-level** `introPlayed` flag, not state, suppresses a replay — picking another tab unmounts this component (`<AnimatePresence mode="wait">`), so without it the globe would re-grow on every return to Home.
   - The globe wrapper reuses `useSettleTransform` from `Reveal.tsx` to strip the settled inline `scale(1)`. See [KNOWN_ISSUES_AND_TECH_DEBT.md](./KNOWN_ISSUES_AND_TECH_DEBT.md) on transforms and containing blocks — that wrapper is the ancestor of `RegionCard`.
   - `HERO_INTRO_MAX_MS` is a failsafe timer, mirroring `App.tsx`'s `pageEntered` timeout: if `onAnimationComplete` never fires the hero must not be stranded invisible.
-- ⚠️ The "Upcoming Spotlight" mini-cards (`HeroSection.tsx:100-121`, "National Case Comp Kickoff" Oct 18 / "Federal Reserve Policy Panel" Oct 28) are hardcoded JSX, not derived from `events.json`. If `events.json` changes, **these do not update** — a common source of content drift. See tech-debt doc.
+- The "Weekly Meeting" card reads `generalMeeting` from `general.json` — the same record the Events page shows — so the two can't drift. Its date tile derives "WED" / "7PM" from the `date` and `time` strings (`MEETING_DAY`, `MEETING_HOUR`). "View Full Calendar" navigates to `events`.
 - CTA buttons navigate to `case-comp` and `events`.
 
 ---
@@ -98,7 +98,7 @@ The region details that open under the hero Earth when a pin is clicked. **Props
 
 ## `Photo.tsx`
 
-One of the club's photos, cropped to whatever box the caller gives it. **Props:** `photo: BrollPhoto` (from `src/assets/broll.ts`), `className` (the box — e.g. `aspect-[4/3] w-full`), `priority`.
+One of the club's photos, cropped to whatever box the caller gives it. **Props:** `photo: SitePhoto` (from `src/assets/images.ts`), `className` (the box — e.g. `aspect-[4/3] w-full`), `priority`.
 
 - The caller owns the box; the photo owns the crop. `object-cover` plus the registry entry's `focal` (`object-position`) decide what survives a tight crop, so a call site never needs to know where the people are in the frame.
 - `width`/`height` come from the registry, so the slot reserves its space before the bytes land. `priority` switches lazy loading to eager + `fetchpriority="high"` — use it only above the fold.
@@ -106,12 +106,22 @@ One of the club's photos, cropped to whatever box the caller gives it. **Props:*
 
 ---
 
+## `PhotoCarousel.tsx`
+
+Auto-playing carousel of club photos. **Props:** `photos: readonly SitePhoto[]`, `className` (the frame's box, default `aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] max-h-[calc(100svh-12rem)]`, so it fits under the navbar on a short laptop), `intervalMs` (default 5000). Used on the About page with `ABOUT_PHOTOS`.
+
+- Each slide is a `<Photo>`, so crops follow the photo's `focal`. Only the current slide is mounted and the next one is preloaded, so a visitor downloads the photos one at a time.
+- Arrows, dots (`aria-current` on the active one), swipe (`drag="x"`, 80 px or 400 px/s threshold) and left/right arrow keys while focus is inside.
+- Auto-play restarts its clock on every move and pauses on hover, on focus inside, while the tab is hidden, and always under reduced motion (which also swaps slides instantly). The slide region is `aria-live="polite"` only while paused.
+
+---
+
 ## `AboutSection.tsx`
 
 - **State:** `activeOfficer: Officer | null` (bio dialog), `showPrevious: boolean` (past-members dropdown), plus refs for returning focus to the card that opened it.
-- **Officer grid is flex-wrap, not CSS grid**, so a short last row centres itself (7 officers → 4 + 3 at `lg`, 2 per row at `sm`, 1 on mobile). Card widths are `calc()`'d against the `gap-6` gutter — change the gap and the widths together.
+- **Officer grid is flex-wrap, not CSS grid**, so a short last row centres itself (2 per row on phones and from `sm`, 4 from `lg`, 5 from `2xl`). Card widths are `calc()`'d against the gutter (`gap-4` on phones, `gap-6` from `sm`); change the gap and the widths together.
 - **Previous Executive Members** dropdown sits under the grid, built from `officers.json`'s `previous` array (name, years, LinkedIn icon link). It is not rendered at all while that array is empty.
-- Renders mission/vision copy from `general.json`, the 4 "pillars" (icon keyed against a local `pillarIcons` lookup map — see gotcha below), a 4-item history timeline, and the officer grid from `officers.json`. There is no committee filter; every officer is always shown.
+- Renders mission/vision copy from `general.json`, a `PhotoCarousel` of `ABOUT_PHOTOS` between the mission header and the vision banner, the 4 "pillars" (icon keyed against a local `pillarIcons` lookup map — see gotcha below), a 4-item history timeline, and the officer grid from `officers.json`. There is no committee filter; every officer is always shown.
 - **Officer cards are photo-first**: name centred above a `aspect-[4/5]` portrait, title right-aligned below it in an accent colour cycled by index (`ROLE_COLORS`). Everything else about an officer — year, majors, minors, committee, bio, contact links — lives only in the dialog, so a field that stops rendering there becomes unreachable. Photos resolve from the officer's `id` via `lib/profilePhotos.ts`; a missing file falls back to initials in the same box.
 - **The card carries `layoutId`, so it must not be wrapped in anything that animates a transform** (hence the plain `<Reveal>` around the grid, not `<Reveal stagger>`). Framer owns the hover lift; the card's class is the plain flat card (`CARD_MOTION`) with no CSS movement, because a CSS translate on top of a Framer `y` would double the movement.
 - **Icon lookup gotcha:** `pillar.icon` in `general.json` is a string (`"BookOpen"`, `"Trophy"`, etc.) resolved against the `pillarIcons` record (`AboutSection.tsx:17-22`). Adding a pillar with a new icon name in JSON requires adding a matching entry to this map, or nothing renders for that icon (no fallback/placeholder).
@@ -141,23 +151,13 @@ Case competition team registration form.
 
 ## `EventsSection.tsx`
 
-- **State:** `selectedCategory` (default `'All'`), `searchQuery`, `activeRsvpEvent: EventItem | null`.
-- Category filter list is hardcoded (`['All', 'Case Comp', 'Workshop', 'Career', 'Academic']`) — note this **omits `'Social'`**, which exists as a valid category in `types.ts`'s `EventItem.category` union but has no matching filter pill and no current entries in `events.json`. If a `'Social'` event is ever added to the data, it will render in the "All" view but be unreachable via any specific filter pill.
-- Search matches (case-insensitive substring) against `title`, `description`, and `speaker` (`EventsSection.tsx:16-20`).
-- Renders a capacity progress bar per event (`rsvps / capacity`, clamped to 100%).
-- Past events are rendered from `eventsData.past` in a separate read-only archive block — no interactivity there.
-- Renders `RSVPModal` for whichever event's "RSVP Seat" button was clicked.
+Stateless. Three blocks:
 
----
+- Header ("Society Calendar" pill, title, subtitle).
+- A general meeting strip from `general.json`'s `generalMeeting` (date, time, location).
+- The public Google Calendar, embedded as an `<iframe>` whose URL comes from `src/data/calendar.json` via `src/lib/calendar.ts`. It sits in a white frame on purpose: Google's embed is light-only and has no theming parameter. When `hasCalendar` is false (blank URL) a placeholder of the same height (`560px`, `700px` from `md`) renders instead, because an `<iframe src="">` would load the page inside itself.
 
-## `RSVPModal.tsx`
-
-Per-event RSVP form.
-
-- **Props:** `event: EventItem | null`, `onClose: () => void`. Renders nothing (`return null`) when `event` is `null` (`RSVPModal.tsx:14`).
-- **State:** `formData: {name, email, major}`, `confirmed`.
-- On submit, just flips to a "confirmed" screen — no persistence.
-- Generates a **real, working** "Add to Google Calendar" deep link (`https://calendar.google.com/calendar/render?action=TEMPLATE&...`) populated from the event's title/description/location (`RSVPModal.tsx:23`) — this is the one piece of genuinely functional external integration in the RSVP flow (everything else in the modal is decorative).
+Events are managed in Google Calendar, so there's no event data, filtering, or RSVP flow in the app.
 
 ---
 
@@ -174,7 +174,7 @@ Two independent halves:
 
 Two independent halves:
 
-1. **Membership application form.** State is one flat object (`appForm`) with `fullName`, `email`, `gradYear` (select, default `'2027'`), `major`, `committee` (select — **note:** these committee option values, e.g. `"Case Comp Operations"`, do not exactly match the officer `committee` field values used for filtering in `AboutSection.tsx`, e.g. `"Case Comp Committee"` — cosmetic inconsistency, not a functional bug since they're independent fields, but worth aligning if committees are ever unified into one canonical list), `statement`, `agreed`. On submit: `canvas-confetti` + switch to a static confirmation screen. Nothing persisted.
+1. **Why Join + socials panel.** A static "Why Join UES?" card beside a list of links to every entry in `contact.json`'s `socials` (via `socials`/`getSocialIcon` from `lib/contact.ts`, the same source the footer uses) plus the org email. There is no membership/committee form; adding a social to `contact.json` (with a mapped icon) adds it here automatically.
 2. **Searchable/filterable FAQ accordion**, driven by `faqs.json`. `activeFaq` defaults to `'faq-1'` (i.e., the first FAQ is open on initial render). Category filter pills are hardcoded (`['All', 'Membership', 'Case Competition', 'Resources & Journal', 'Get Involved']`) and must be kept in sync with whatever `category` values appear in `faqs.json` (same pattern/risk as the committee and events-category filters elsewhere).
 
 ---

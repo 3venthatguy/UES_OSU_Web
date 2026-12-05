@@ -13,8 +13,9 @@ import { Reveal, RevealButton, RevealGate } from './components/Reveal';
 import { pageVariants, PAGE_TRANSITION_MAX_MS } from './lib/motion';
 import { useSmoothScroll, scrollToTop } from './lib/smoothScroll';
 import siteConfig from './data/siteConfig.json';
+import caseCompData from './data/caseComp.json';
 import { ArrowRight, Users, Trophy, Calendar, BookOpen, UserPlus } from 'lucide-react';
-import { CARD_FRAME_INTERACTIVE, CARD_INTERACTIVE } from './lib/styles';
+import { CONTAINER, CARD_FRAME_INTERACTIVE, CARD_INTERACTIVE } from './lib/styles';
 
 /**
  * Slide direction is derived from this order, so it can never drift from what
@@ -52,14 +53,14 @@ const HUB_CARDS = [
     Icon: Trophy,
     iconClass: 'bg-[#F07B41]/10 text-[#F07B41]',
     title: 'Case Competition',
-    body: '$10,000 national case competition portal, prompt details, and team registration.',
+    body: `${caseCompData.prizePoolTotal} case competition portal, prompt details, and team registration.`,
   },
   {
     id: 'events',
     Icon: Calendar,
     iconClass: 'bg-[#B03A40]/10 text-[#B03A40]',
-    title: 'Events & Masterclasses',
-    body: 'Recruitment panels, econometrics masterclasses, and RSVP calendar access.',
+    title: 'Events & Calendar',
+    body: 'Weekly general meetings every Wednesday and the full society event calendar.',
   },
   {
     id: 'resources',
@@ -92,7 +93,7 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
     <HeroSection onNavigate={onNavigate} />
 
     {/* Home Hub Bento Grid: Explore Pages */}
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className={`${CONTAINER} space-y-6`}>
       <Reveal className="text-center max-w-2xl mx-auto space-y-2">
         <span className="text-[10px] font-bold text-[#F07B41] uppercase tracking-widest">
           Explore Society Portals
@@ -115,7 +116,7 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
             <div>
               <h3 className="text-lg font-bold text-[#2D0A0C] group-hover:text-[#B03A40] transition-colors flex items-center justify-between">
                 <span>{title}</span>
-                <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity" />
               </h3>
               <p className="text-xs text-[#524B47] mt-1 leading-relaxed">{body}</p>
             </div>
@@ -133,11 +134,11 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
           <div className="flex items-end justify-between">
             <div>
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <span>Join Student Membership</span>
+                <span>Get Involved</span>
                 <ArrowRight className="w-4 h-4" />
               </h3>
               <p className="text-xs text-white/80 mt-1 leading-relaxed max-w-lg">
-                Zero membership fees. Apply for committee leadership tracks or join general member mentorship pairing.
+                Zero membership fees. Follow our socials for meetings, events, and ways to get involved.
               </p>
             </div>
           </div>

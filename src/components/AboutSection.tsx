@@ -5,9 +5,11 @@ import generalData from '../data/general.json';
 import officersData from '../data/officers.json';
 import { getProfilePhoto, getInitials } from '../lib/profilePhotos';
 import { useScrollLock } from '../lib/useScrollLock';
+import { ABOUT_PHOTOS } from '../assets/images';
 import { Reveal, RevealItem } from './Reveal';
+import { PhotoCarousel } from './PhotoCarousel';
 import { Officer, PastOfficer } from '../types';
-import { BTN_BASE, BTN_ICON, BTN_NEUTRAL, BTN_SM, CARD, CARD_MOTION, FOCUS, MODAL, PILL } from '../lib/styles';
+import { CONTAINER, BTN_BASE, BTN_ICON, BTN_NEUTRAL, BTN_SM, CARD, CARD_MOTION, FOCUS, MODAL, PILL } from '../lib/styles';
 
 /** Role colours cycle through the brand accents so a row of cards is not monotone. */
 const ROLE_COLORS = ['text-[#B03A40]', 'text-[#F07B41]', 'text-[#842329]'];
@@ -91,7 +93,7 @@ export const AboutSection: React.FC = () => {
 
   return (
     <section id="about" className="pt-12 sm:pt-16 pb-20 bg-[#FDF8F1]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className={`${CONTAINER} space-y-16`}>
         
         {/* Mission & Vision Header */}
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
@@ -104,6 +106,11 @@ export const AboutSection: React.FC = () => {
           <p className="text-base sm:text-lg text-[#524B47] leading-relaxed">
             {generalData.mission_statement}
           </p>
+        </Reveal>
+
+        {/* Club photo carousel - photos registered in assets/images.ts (ABOUT_PHOTOS) */}
+        <Reveal>
+          <PhotoCarousel photos={ABOUT_PHOTOS} />
         </Reveal>
 
         {/* Vision Statement Callout Banner - Bento Styled */}
@@ -206,10 +213,12 @@ export const AboutSection: React.FC = () => {
             drift, so this grid reveals as one block instead of per-card.
 
             Flex-wrap rather than CSS grid so a short last row (7 officers → 4 + 3)
-            centres itself. Card widths subtract the gap: gap-6 = 1.5rem, so two per
-            row loses 1 gap and four per row loses 3.
+            centres itself. Two per row on phones and from sm, four from lg, five
+            from 2xl. Card widths subtract the gaps in their row: gap-4 (1rem) on
+            phones, gap-6 (1.5rem) from sm, so four per row loses 3 × 1.5rem and
+            five per row loses 4 × 1.5rem.
           */}
-          <Reveal className="flex flex-wrap justify-center gap-6">
+          <Reveal className="flex flex-wrap justify-center gap-4 sm:gap-6">
             {officersData.members.map((officer, idx) => (
               <motion.div
                 key={officer.id}
@@ -229,9 +238,9 @@ export const AboutSection: React.FC = () => {
                 whileHover={reduceMotion ? undefined : { y: -6, scale: 1.02 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }}
-                className={`group ${CARD_MOTION} ${FOCUS} w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)] p-4 cursor-pointer flex flex-col gap-3`}
+                className={`group ${CARD_MOTION} ${FOCUS} w-[calc((100%-1rem)/2)] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)] 2xl:w-[calc((100%-6rem)/5)] p-3 sm:p-4 cursor-pointer flex flex-col gap-2 sm:gap-3`}
               >
-                <h4 className="text-lg font-bold text-[#2D0A0C] text-center group-hover:text-[#B03A40] transition-colors">
+                <h4 className="text-sm sm:text-lg font-bold text-[#2D0A0C] text-center group-hover:text-[#B03A40] transition-colors">
                   {officer.name}
                 </h4>
 
@@ -241,7 +250,7 @@ export const AboutSection: React.FC = () => {
                   className="w-full aspect-[4/5] rounded-xl text-3xl"
                 />
 
-                <p className={`text-xs font-semibold text-right ${ROLE_COLORS[idx % ROLE_COLORS.length]}`}>
+                <p className={`text-[11px] sm:text-xs font-semibold text-center sm:text-right ${ROLE_COLORS[idx % ROLE_COLORS.length]}`}>
                   {officer.title}
                 </p>
               </motion.div>
@@ -298,7 +307,7 @@ export const AboutSection: React.FC = () => {
                               target="_blank"
                               rel="noreferrer"
                               aria-label={`${member.name} on LinkedIn`}
-                              className={`${FOCUS} shrink-0 w-8 h-8 rounded-lg bg-[#0B66C2] text-white flex items-center justify-center hover:bg-[#0A58A8] transition-colors`}
+                              className={`${FOCUS} shrink-0 w-8 h-8 pointer-coarse:w-10 pointer-coarse:h-10 rounded-lg bg-[#0B66C2] text-white flex items-center justify-center hover:bg-[#0A58A8] transition-colors`}
                             >
                               <Linkedin className="w-4 h-4" />
                             </a>
@@ -335,7 +344,7 @@ export const AboutSection: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 32 }}
               data-lenis-prevent
-              className={`relative ${MODAL} p-6 sm:p-8 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-6`}
+              className={`relative ${MODAL} p-6 sm:p-8 max-w-lg w-full max-h-[85dvh] overflow-y-auto space-y-6`}
             >
               <button
                 ref={closeButtonRef}
@@ -346,7 +355,8 @@ export const AboutSection: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center gap-5">
+              {/* pr-10 keeps a long name or committee clear of the close button. */}
+              <div className="flex items-center gap-4 sm:gap-5 pr-10">
                 <OfficerAvatar
                   officer={activeOfficer}
                   layoutId={`officer-photo-${activeOfficer.id}`}

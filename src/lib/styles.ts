@@ -34,6 +34,13 @@ export const INK = '#1C1817';
 export const CARD_FRAME = 'rounded-2xl';
 
 /**
+ * Page-width wrapper shared by every section, the navbar and the footer.
+ * 1280px on laptops; from 2xl (1536px+) it widens to 1440px so large monitors
+ * are not mostly empty margin. Append layout classes after it.
+ */
+export const CONTAINER = 'max-w-7xl 2xl:max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8';
+
+/**
  * The hover response: the card steps up slightly; a press settles it back.
  * Split out from the frame so a coloured card can pick up the behaviour
  * without also picking up `bg-white`.
@@ -93,11 +100,12 @@ export const BTN_NEUTRAL = `${BTN_BASE} bg-[#F3E9DC] text-[#1C1817] hover:bg-[#E
 /** Sizes: padding and font-size. Exactly one per button. */
 export const BTN_LG = 'px-7 py-3.5 text-base';
 export const BTN_MD = 'px-5 py-2.5 text-sm';
-export const BTN_SM = 'px-4 py-2 text-xs';
+/** On touch screens BTN_SM gets taller padding so it clears a ~40px tap target. */
+export const BTN_SM = 'px-4 py-2 pointer-coarse:py-2.5 text-xs';
 
 /** Icon-only button — self-contained so its radius does not fight `BTN_BASE`. */
 export const BTN_ICON =
-  `inline-flex items-center justify-center rounded-full bg-[#F3E9DC] p-2 text-[#524B47] hover:bg-[#EADBCE] ${BTN_EXTRUDE}`;
+  `inline-flex items-center justify-center rounded-full bg-[#F3E9DC] p-2 pointer-coarse:p-2.5 text-[#524B47] hover:bg-[#EADBCE] ${BTN_EXTRUDE}`;
 
 /**
  * Badge / metadata pill. Flat fill only. Carries no colour: every call site
@@ -115,8 +123,9 @@ export const INPUT =
   'w-full rounded-xl bg-[#FDF8F1] text-[#1C1817] ' +
   `placeholder:text-[#605753] focus:outline-none ${FOCUS}`;
 
-export const INPUT_MD = 'px-3.5 py-2.5 text-sm';
-export const INPUT_SM = 'px-3.5 py-2 text-xs';
+// 16px text below sm: iOS Safari zooms the page into any field under 16px on focus.
+export const INPUT_MD = 'px-3.5 py-2.5 text-base sm:text-sm';
+export const INPUT_SM = 'px-3.5 py-2 text-base sm:text-xs';
 
 /** Modal surface — flat; the dimmed backdrop does the separating. */
 export const MODAL = 'bg-[#FFFDF9] rounded-2xl';

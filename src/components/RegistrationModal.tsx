@@ -50,8 +50,14 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
   };
 
   return (
+    /*
+      Not `items-center`: a flex child centred that way can't be scrolled to
+      its top once it is taller than the screen. The panel centres itself with
+      `m-auto` instead, which collapses to 0 when it overflows, so the overlay
+      scrolls over the whole panel.
+    */
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex p-4 bg-black/60 backdrop-blur-xs overflow-y-auto overscroll-contain"
       data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -59,7 +65,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <motion.div
-        className={`${MODAL} p-6 sm:p-8 max-w-2xl w-full relative my-8 space-y-6`}
+        className={`${MODAL} p-6 sm:p-8 max-w-2xl w-full relative m-auto space-y-6`}
         initial={reduce ? undefined : { opacity: 0, y: 16, scale: 0.97 }}
         animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
         exit={reduce ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
@@ -69,6 +75,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
         {/* Close Button */}
         <button
           onClick={onClose}
+          aria-label="Close"
           className={`absolute top-5 right-5 ${BTN_ICON}`}
         >
           <X className="w-5 h-5" />
@@ -80,11 +87,11 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
               <span className={`${PILL} bg-[#FDF8F1] text-[#B03A40]`}>
                 <Trophy className="w-3.5 h-3.5 text-[#F07B41]" /> Team Registration Portal
               </span>
-              <h3 className="text-2xl font-black text-[#1C1817]">
+              <h3 className="text-xl sm:text-2xl font-black text-[#1C1817] pr-10">
                 Register for the 2026 UES Case Competition
               </h3>
               <p className="text-xs sm:text-sm text-[#605753]">
-                Teams consist of 2 to 4 undergraduate students. Compete for $10,000 in total prizes.
+                Teams consist of 2 to 4 undergraduate students. Compete for {caseCompData.prizePoolTotal} in total prizes.
               </p>
             </div>
 
@@ -236,7 +243,7 @@ const RegistrationModalContent: React.FC<{ onClose: () => void }> = ({ onClose }
                 Welcome to the 2026 Case Comp, {formData.teamName}!
               </h3>
               <p className="text-xs sm:text-sm text-[#524B47] max-w-md mx-auto">
-                Your team registration has been recorded. The case prompt kit and dataset links will be sent to <span className="font-bold text-[#1C1817]">{formData.leadEmail}</span> on October 15.
+                Your team registration has been recorded. The case prompt kit and dataset links will be sent to <span className="font-bold text-[#1C1817] break-all">{formData.leadEmail}</span> on October 15.
               </p>
             </div>
 

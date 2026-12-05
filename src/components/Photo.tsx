@@ -1,5 +1,5 @@
 import React from 'react';
-import type { BrollPhoto } from '../assets/broll';
+import type { SitePhoto } from '../assets/images';
 import { CARD_FRAME } from '../lib/styles';
 
 /**
@@ -17,7 +17,7 @@ import { CARD_FRAME } from '../lib/styles';
  */
 
 interface PhotoProps {
-  photo: BrollPhoto;
+  photo: SitePhoto;
   /** Sizing and layout for the frame — e.g. `aspect-[4/3] w-full`. */
   className?: string;
   /**

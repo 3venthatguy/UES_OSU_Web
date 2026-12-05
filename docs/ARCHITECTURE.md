@@ -65,7 +65,7 @@ A `hashchange` listener (`App.tsx:23-34`) keeps `currentPage` in sync if the use
 src/data/*.json  →  imported as ES module in the owning component  →  rendered directly
 ```
 
-There is no data-fetching, no loading states, no caching layer, and no data transformation library. JSON is imported statically (`import eventsData from '../data/events.json'`), so it's bundled at build time — **editing a JSON file requires a rebuild/redeploy to go live**, not a CMS-style runtime update. See [DATA_AND_CONTENT.md](./DATA_AND_CONTENT.md) for the full schema-to-file mapping.
+There is no data-fetching, no loading states, no caching layer, and no data transformation library. JSON is imported statically (`import generalData from '../data/general.json'`), so it's bundled at build time — **editing a JSON file requires a rebuild/redeploy to go live**, not a CMS-style runtime update. See [DATA_AND_CONTENT.md](./DATA_AND_CONTENT.md) for the full schema-to-file mapping.
 
 ## Styling architecture
 

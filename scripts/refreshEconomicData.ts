@@ -21,7 +21,7 @@
  * ## Why values are stored pre-formatted
  *
  * Every figure lands as a display string ("$33.1T", "2.1%"), the same way
- * events.json stores `displayDate`. Rounding and scaling happen here, once, so
+ * general.json stores the meeting `time`. Rounding and scaling happen here, once, so
  * the render path has nothing left to decide and cannot quietly change a
  * published number.
  */
