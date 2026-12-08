@@ -12,9 +12,12 @@
 //   src/assets/b-roll/about/CaseCompPresentation   ABOUT_PHOTOS[1]                   AboutSection.tsx → PhotoCarousel
 //   src/assets/b-roll/about/CollaborationThree     ABOUT_PHOTOS[2]                   AboutSection.tsx → PhotoCarousel
 //   src/assets/b-roll/about/CollaborationTwo       ABOUT_PHOTOS[3]                   AboutSection.tsx → PhotoCarousel
-//   src/assets/profiles/<officer id>.webp          PROFILE_PHOTOS[id]                AboutSection.tsx officer cards
+//   src/assets/profiles/<officer id>.webp          PROFILE_PHOTOS[id]                LeadershipSection.tsx officer cards
 //                                                                                    (via lib/profilePhotos.ts)
-//   Unsplash URLs (remote)                         EVENT_PLACEHOLDERS                not rendered anywhere yet
+//   src/assets/events-archive/<file>               EVENT_ARCHIVE_PHOTOS[file]        EventsArchiveSection.tsx cards
+//                                                                                    (via getArchivePhoto below)
+//   Unsplash URLs (remote)                         EVENT_PLACEHOLDERS                reference copies; the sample entries in
+//                                                                                    data/eventsArchive.json use these URLs
 //
 // Favicons (public/favicon-*.png, apple-touch-icon.png) are linked straight from
 // index.html, which Vite rewrites for the base path, so they are not listed here.
@@ -117,8 +120,8 @@ export const ABOUT_PHOTOS: readonly SitePhoto[] = [
 ];
 
 /* ------------------------------------------------------------------------- */
-/* Officer headshots. Used in: components/AboutSection.tsx (officer cards     */
-/* and bio panel), read through lib/profilePhotos.ts                          */
+/* Officer headshots. Used in: components/LeadershipSection.tsx (officer     */
+/* cards and bio panel), read through lib/profilePhotos.ts                    */
 /* ------------------------------------------------------------------------- */
 
 // An officer's `id` in src/data/officers.json *is* their photo's filename:
@@ -142,11 +145,40 @@ export const PROFILE_PHOTOS: Readonly<Record<string, string>> = Object.fromEntri
 );
 
 /* ------------------------------------------------------------------------- */
-/* Event placeholders. Used in: nothing yet                                   */
+/* Events archive photos. Used in: components/EventsArchiveSection.tsx       */
 /* ------------------------------------------------------------------------- */
 
-// Stock photos kept for when event cards get images. No component renders them
-// today; delete this block if they are not going to be used.
+// An archived event's `image` in src/data/eventsArchive.json is either a
+// filename in ./events-archive/ ("networking-night.webp") or a full URL.
+// Adding a photo means dropping a file in that folder; nothing here changes.
+const archiveModules = import.meta.glob('./events-archive/*.{webp,jpg,jpeg,png,avif}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+
+/** Filename (with extension) → bundled URL. */
+export const EVENT_ARCHIVE_PHOTOS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(archiveModules).map(([path, url]) => [path.split('/').pop()!, url]),
+);
+
+/**
+ * URL for an archived event's `image` field: remote URLs pass through, bare
+ * filenames resolve against src/assets/events-archive/. `undefined` when empty
+ * or unmatched, so the card shows its placeholder rather than a broken image.
+ */
+export function getArchivePhoto(image: string): string | undefined {
+  const value = image.trim();
+  if (!value) return undefined;
+  if (/^https?:\/\//i.test(value)) return value;
+  return EVENT_ARCHIVE_PHOTOS[value];
+}
+
+/* ------------------------------------------------------------------------- */
+/* Event placeholders. Not imported anywhere                                  */
+/* ------------------------------------------------------------------------- */
+
+// Stock photos. The sample entries in data/eventsArchive.json point at these
+// same URLs directly; delete this block once those samples are replaced.
 export const EVENT_PLACEHOLDERS = {
   caseCompKickoff: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80&w=600',
   fedReservePanel: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&q=80&w=600',

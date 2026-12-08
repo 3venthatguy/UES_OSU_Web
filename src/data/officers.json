@@ -5,9 +5,7 @@
       "name": "Peter Chen",
       "title": "President",
       "year": "'28",
-      "majors": [
-        "Economics"
-      ],
+      "majors": ["Economics"],
       "minors": ["Statistics"],
       "bio": "I am a second-year Economics major and Statistics minor at The Ohio State University with a strong interest in asset management, equity research, and financial markets. I am actively seeking internship opportunities in asset management, wealth management, and related areas of finance. I am passionate about growing my network with peers, mentors, and professionals in economics and finance.",
       "email": "",
@@ -16,43 +14,11 @@
       "committee": "Executive Board"
     },
     {
-      "id": "tbd",
-      "name": "TBD",
-      "title": "VP of Membership",
-      "year": "'",
-      "majors": [
-        ""
-      ],
-      "minors": [""],
-      "bio": "Could be you!",
-      "email": "",
-      "linkedin": "tbd",
-      "instagram": "",
-      "committee": "Executive Board"
-    },
-    {
-      "id": "adam-niktash",
-      "name": "Adam Niktash",
-      "title": "VP of Finance",
-      "year": "27",
-      "majors": [
-        "Business Administration"
-      ],
-      "minors": [],
-      "bio": "A self-motivated individual pursuing a Business Administration degree at the Fisher School of Business. I am looking to develop my existing skills further and attend the Moritz College of Law.",
-      "email": "",
-      "linkedin": "https://www.linkedin.com/in/adam-niktash-1875a7295/",
-      "instagram": "",
-      "committee": "Executive Board"
-    },
-    {
       "id": "henry-gillies",
       "name": "Henry Gillies",
-      "title": "VP of Management",
+      "title": "VP of Membership",
       "year": "'29",
-      "majors": [
-        "Economics"
-      ],
+      "majors": ["Economics"],
       "minors": ["History", "Public Management"],
       "bio": "I am Henry Gillies, a first-year Honors Economics (BS) student at Ohio State with minors in History and Public Management. I am devoted to promoting and improving the economic growth of Columbus and beyond. I do so through employment and community involvement, where I am building transferable skills for the public sector, nonprofit field, and economic policy research. Please don’t hesitate to reach out!",
       "email": "",
@@ -61,13 +27,37 @@
       "committee": "Executive Board"
     },
     {
+      "id": "adam-niktash",
+      "name": "Adam Niktash",
+      "title": "VP of Finance",
+      "year": "27",
+      "majors": ["Business Administration"],
+      "minors": [],
+      "bio": "A self-motivated individual pursuing a Business Administration degree at the Fisher School of Business. I am looking to develop my existing skills further and attend the Moritz College of Law.",
+      "email": "",
+      "linkedin": "https://www.linkedin.com/in/adam-niktash-1875a7295/",
+      "instagram": "",
+      "committee": "Executive Board"
+    },
+    {
+      "id": "harrison-hahner",
+      "name": "Harrison Hahner",
+      "title": "VP of Management",
+      "year": "28",
+      "majors": ["Finance", "Economics"],
+      "minors": ["Computer Science"],
+      "bio": "Third year student at the Ohio State University. I am currently pursuing a double major in Finance and Economics with a minor in Computer Science through the Integrated Business and Engineering Honors Program.",
+      "email": "",
+      "linkedin": "https://www.linkedin.com/in/harrison-hahner-172449283/",
+      "instagram": "",
+      "committee": "Executive Board"
+    },
+    {
       "id": "evan-menges",
       "name": "Evan Menges",
       "title": "VP of Project Development",
       "year": "'27'",
-      "majors": [
-        "Electrical Engineering", "Economics"
-      ],
+      "majors": ["Electrical Engineering", "Economics"],
       "minors": ["Nuclear Engineering"],
       "bio": "In UES, I manage the org website and the UES Committee Board which designes and manages major workshops and events. I'm a 4th year undergraduate at Ohio State pursuing a double major in Electrical Engineering and Economics with a Minor in Nuclear Engineering. I am motivated to work in the nuclear infrastructure industry to use my experience in power systems, AI, and economics to support a renewable energy economy.",
       "email": "",
@@ -80,9 +70,7 @@
       "name": "Kayla Wonsick",
       "title": "VP of Outreach",
       "year": "'29'",
-      "majors": [
-        "Economics", "Psychology"
-      ],
+      "majors": ["Economics", "Psychology"],
       "minors": [],
       "bio": "Second-year student at The Ohio State University pursuing dual B.S. degrees in Economics and Psychology. Experienced in research design, statistical analysis, and critical thinking, with a strong interest in economics and behavioral psychology.",
       "email": "",
@@ -95,9 +83,7 @@
       "name": "Emiliy Max",
       "title": "VP of Marketing",
       "year": "'27",
-      "majors": [
-        "Business"
-      ],
+      "majors": ["Business"],
       "minors": ["Economics", "Business Analytics"],
       "bio": "I am Emily Max, a third year business major studying economics and business analytics in the Fisher College of Business at Ohio State.",
       "email": "",
@@ -106,26 +92,36 @@
       "committee": "Executive Board"
     }
   ],
-  "previous": [
+  "alumni": [
     {
       "name": "Devarth Patel",
-      "years": "2025-2026",
-      "linkedin": "https://www.linkedin.com/in/devarthpatel/"
+      "linkedin": "https://www.linkedin.com/in/devarthpatel/",
+      "titles": ["President", "VP of Membership","VP of Project Management"],
+      "terms": ["2025-26"]
     },
     {
       "name": "Katrina Whitmore",
-      "years": "2025-2026",
-      "linkedin": "https://www.linkedin.com/in/katrina-whitmore/"
+      "linkedin": "https://www.linkedin.com/in/katrina-whitmore/",
+      "titles": ["VP of Marketing"],
+      "terms": ["2025-26"]
     },
     {
       "name": "Conor Sweeney",
-      "years": "2025-2026",
-      "linkedin": "https://www.linkedin.com/in/conor-sweeney-93479a247/"
+      "linkedin": "https://www.linkedin.com/in/conor-sweeney-93479a247/",
+      "titles": ["VP of Membership"],
+      "terms": ["2025-26"]
     },
     {
       "name": "Jiwon Son",
-      "years": "2025-2026",
-      "linkedin": "https://www.linkedin.com/in/jiwon-son-js/"
+      "linkedin": "https://www.linkedin.com/in/jiwon-son-js/",
+      "titles": ["VP of Outreach"],
+      "terms": ["2025-26"]
+    },
+    {
+      "name": "Joshua Rosen",
+      "linkedin": "https://www.linkedin.com/in/joshua-r-rosen/",
+      "titles": ["VP of Membership"],
+      "terms": ["2025-26"]
     }
   ]
 }

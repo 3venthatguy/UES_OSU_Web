@@ -3,8 +3,13 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
+import { LeadershipSection } from './components/LeadershipSection';
+import { AlumniSection } from './components/AlumniSection';
 import { CaseCompSection } from './components/CaseCompSection';
+import { FedChallengeSection } from './components/FedChallengeSection';
 import { EventsSection } from './components/EventsSection';
+import { EventsArchiveSection } from './components/EventsArchiveSection';
+import { EconomicReviewSection } from './components/EconomicReviewSection';
 import { ResourcesSection } from './components/ResourcesSection';
 import { GetInvolvedSection } from './components/GetInvolvedSection';
 import { Footer } from './components/Footer';
@@ -14,27 +19,37 @@ import { pageVariants, PAGE_TRANSITION_MAX_MS } from './lib/motion';
 import { useSmoothScroll, scrollToTop } from './lib/smoothScroll';
 import siteConfig from './data/siteConfig.json';
 import caseCompData from './data/caseComp.json';
-import { ArrowRight, Users, Trophy, Calendar, BookOpen, UserPlus } from 'lucide-react';
+import { ArrowRight, Users, Trophy, Calendar, BookOpen, Newspaper, UserPlus } from 'lucide-react';
 import { CONTAINER, CARD_FRAME_INTERACTIVE, CARD_INTERACTIVE } from './lib/styles';
 
 /**
  * Slide direction is derived from this order, so it can never drift from what
- * the navbar shows. Deduped because `centerLinks` leads with the Home tab, which
- * points at the same page as the logo.
+ * the navbar shows. A dropdown tab contributes its children in menu order in
+ * place of its own id. Deduped because `centerLinks` leads with the Home tab,
+ * which points at the same page as the logo.
  */
 const PAGE_ORDER = [
   ...new Set([
     'hero',
-    ...siteConfig.navigation.centerLinks.map((link) => link.id),
+    ...siteConfig.navigation.centerLinks.flatMap((link) =>
+      'children' in link && link.children ? link.children.map((child) => child.id) : [link.id],
+    ),
     siteConfig.navigation.specialLink.id,
   ]),
 ];
 
+type PageProps = { onNavigate: (id: string) => void };
+
 /** Section component for every page except the hero hub. */
-const PAGES: Record<string, React.FC> = {
+const PAGES: Record<string, React.FC<PageProps>> = {
   about: AboutSection,
+  leadership: LeadershipSection,
+  alumni: AlumniSection,
   'case-comp': CaseCompSection,
+  'fed-challenge': FedChallengeSection,
   events: EventsSection,
+  'events-archive': EventsArchiveSection,
+  'economic-review': EconomicReviewSection,
   resources: ResourcesSection,
   'get-involved': GetInvolvedSection,
 };
@@ -45,8 +60,8 @@ const HUB_CARDS = [
     id: 'about',
     Icon: Users,
     iconClass: 'bg-[#B03A40]/10 text-[#B03A40]',
-    title: 'About Leadership',
-    body: 'Meet executive board officers, faculty advisors, and society alumni mentors.',
+    title: 'About UES',
+    body: 'Our mission and history, the current executive board, and the officer alumni network.',
   },
   {
     id: 'case-comp',
@@ -61,6 +76,13 @@ const HUB_CARDS = [
     iconClass: 'bg-[#B03A40]/10 text-[#B03A40]',
     title: 'Events & Calendar',
     body: 'Weekly general meetings every Wednesday and the full society event calendar.',
+  },
+  {
+    id: 'economic-review',
+    Icon: Newspaper,
+    iconClass: 'bg-[#B03A40]/10 text-[#B03A40]',
+    title: 'UES Economic Review',
+    body: 'Our student journal: original research, policy analysis, and commentary by undergraduates.',
   },
   {
     id: 'resources',
@@ -123,10 +145,10 @@ const HomePage: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }
           </RevealButton>
         ))}
 
-        {/* Hub Card: Get Involved — the wide accent tile */}
+        {/* Hub Card: Get Involved — the accent tile. Five cards + this one fill the grid evenly (3×2 / 2×3). */}
         <RevealButton
           onClick={() => onNavigate('get-involved')}
-          className={`${CARD_FRAME_INTERACTIVE} bg-[#B03A40] hover:bg-[#8e202b] text-white p-6 text-left space-y-4 group sm:col-span-2 lg:col-span-2`}
+          className={`${CARD_FRAME_INTERACTIVE} bg-[#B03A40] hover:bg-[#8e202b] text-white p-6 text-left space-y-4 group`}
         >
           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white">
             <UserPlus className="w-5 h-5" />
@@ -258,7 +280,7 @@ export default function App() {
                 onAnimationComplete={handlePageSettled}
               >
                 {Page ? (
-                  <Page />
+                  <Page onNavigate={handleNavigate} />
                 ) : (
                   <HomePage onNavigate={handleNavigate} />
                 )}

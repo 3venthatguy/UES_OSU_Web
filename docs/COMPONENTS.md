@@ -23,9 +23,10 @@ The root shell. Renders `Navbar` + a conditionally-mounted page section + `Foote
 Fixed-position header, always mounted regardless of page.
 
 - **Props:** `activeSection: string`, `onNavigate: (id: string) => void`.
-- **State:** `isScrolled` (toggles a blurred/shadowed style past `scrollY > 20`), `mobileMenuOpen`.
+- **State:** `isScrolled` (toggles a blurred/shadowed style past `scrollY > 20`), `mobileMenuOpen`, `mobileGroup` (which dropdown group is expanded in the drawer; opening the drawer expands the group holding the current page).
 - Reads nav link labels/hrefs/ids from `siteConfig.json`'s `navigation.centerLinks` and `navigation.specialLink` — **do not hardcode new links here**; add them to the JSON instead (see [DATA_AND_CONTENT.md](./DATA_AND_CONTENT.md)).
 - Mobile drawer duplicates the same link list plus a full-width CTA button.
+- **Dropdown tabs:** a `centerLinks` entry with `children` renders through the local `NavDropdown` component (desktop) — click toggles, mouse hover opens with a 150 ms close delay, Escape / outside click / tabbing out closes. The menu hangs below the pill with a `pt-3` invisible bridge so the cursor can cross the gap. The tab never navigates; it's highlighted when any child is the current page (`isLinkActive`). In the drawer the same entry is an expander with the children indented beneath it.
 - Uses `UESLogo` for the brand mark, clicking it navigates home.
 
 ---
@@ -116,16 +117,33 @@ Auto-playing carousel of club photos. **Props:** `photos: readonly SitePhoto[]`,
 
 ---
 
-## `AboutSection.tsx`
+## `AboutSection.tsx` (About UES page, `#about`)
 
-- **State:** `activeOfficer: Officer | null` (bio dialog), `showPrevious: boolean` (past-members dropdown), plus refs for returning focus to the card that opened it.
+- **Props:** `onNavigate: (id: string) => void` — passed to every page by `App.tsx`.
+- Renders mission/vision copy from `general.json`, a `PhotoCarousel` of `ABOUT_PHOTOS` between the mission header and the vision banner, the 4 "pillars" (icon keyed against a local `pillarIcons` lookup map — see gotcha below), and a 4-item history timeline.
+- Ends with two navigator tiles (`ABOUT_LINKS`) to the Leadership and Alumni pages.
+- **Icon lookup gotcha:** `pillar.icon` in `general.json` is a string (`"BookOpen"`, `"Trophy"`, etc.) resolved against the `pillarIcons` record. Adding a pillar with a new icon name in JSON requires adding a matching entry to this map, or nothing renders for that icon (no fallback/placeholder).
+
+---
+
+## `LeadershipSection.tsx` (`#leadership`)
+
+- **State:** `activeOfficer: Officer | null` (bio dialog), plus refs for returning focus to the card that opened it.
+- Renders the current officer grid from `officers.json`'s `members`. There is no committee filter; every officer is always shown. A button at the foot links to the Alumni page.
 - **Officer grid is flex-wrap, not CSS grid**, so a short last row centres itself (2 per row on phones and from `sm`, 4 from `lg`, 5 from `2xl`). Card widths are `calc()`'d against the gutter (`gap-4` on phones, `gap-6` from `sm`); change the gap and the widths together.
-- **Previous Executive Members** dropdown sits under the grid, built from `officers.json`'s `previous` array (name, years, LinkedIn icon link). It is not rendered at all while that array is empty.
-- Renders mission/vision copy from `general.json`, a `PhotoCarousel` of `ABOUT_PHOTOS` between the mission header and the vision banner, the 4 "pillars" (icon keyed against a local `pillarIcons` lookup map — see gotcha below), a 4-item history timeline, and the officer grid from `officers.json`. There is no committee filter; every officer is always shown.
 - **Officer cards are photo-first**: name centred above a `aspect-[4/5]` portrait, title right-aligned below it in an accent colour cycled by index (`ROLE_COLORS`). Everything else about an officer — year, majors, minors, committee, bio, contact links — lives only in the dialog, so a field that stops rendering there becomes unreachable. Photos resolve from the officer's `id` via `lib/profilePhotos.ts`; a missing file falls back to initials in the same box.
 - **The card carries `layoutId`, so it must not be wrapped in anything that animates a transform** (hence the plain `<Reveal>` around the grid, not `<Reveal stagger>`). Framer owns the hover lift; the card's class is the plain flat card (`CARD_MOTION`) with no CSS movement, because a CSS translate on top of a Framer `y` would double the movement.
-- **Icon lookup gotcha:** `pillar.icon` in `general.json` is a string (`"BookOpen"`, `"Trophy"`, etc.) resolved against the `pillarIcons` record (`AboutSection.tsx:17-22`). Adding a pillar with a new icon name in JSON requires adding a matching entry to this map, or nothing renders for that icon (no fallback/placeholder).
 - Officer modal shows full bio + mailto link + LinkedIn link, driven by clicking any officer card.
+
+---
+
+## `AlumniSection.tsx` (`#alumni`)
+
+- **State:** `term: string | null` and `title: string | null` — the Semester and Position filter chips (`null` = All). They combine with AND.
+- One card per person from `officers.json`'s `alumni`, so nobody is listed twice: name, LinkedIn icon link, titles joined with `·` (ranked by `POSITION_RANK`), and a chip per semester (oldest → newest). The selected semester chip and the selected title are highlighted on each matching card.
+- Cards sort by most recent semester (`termKey`: `AU25` → 20253, SP < SU < AU), then highest position, then name. Filter options are derived at module load from the data.
+- No matches shows a "Clear filters" button. Cards enter/exit with a `popLayout` fade (instant under reduced motion).
+- A button at the foot links back to the Leadership page.
 
 ---
 
@@ -158,6 +176,18 @@ Stateless. Three blocks:
 - The public Google Calendar, embedded as an `<iframe>` whose URL comes from `src/data/calendar.json` via `src/lib/calendar.ts`. It sits in a white frame on purpose: Google's embed is light-only and has no theming parameter. When `hasCalendar` is false (blank URL) a placeholder of the same height (`560px`, `700px` from `md`) renders instead, because an `<iframe src="">` would load the page inside itself.
 
 Events are managed in Google Calendar, so there's no event data, filtering, or RSVP flow in the app.
+
+---
+
+## `EconomicReviewSection.tsx` (`#economic-review`)
+
+The student journal. See [ECONOMIC_REVIEW.md](./ECONOMIC_REVIEW.md) for the data seam and Supabase plan.
+
+- **Props:** `onNavigate` (unused; kept for the `PAGES` signature).
+- **State:** `articles` (null while loading), `openId` (the article in the reader; `null` shows the index). Opening/closing an article scrolls to top. The reader is not URL-addressable.
+- **Index:** featured article (hidden while a filter or search is active), category chips + search, card grid, "Write for the Review" mailto call-out to the org inbox.
+- **Reader:** header, abstract, `parseBody` blocks rendered as text (no HTML), optional PDF link, `CommentThread`, and up to three other articles.
+- **`CommentThread`:** loads via `fetchComments`, posts via `postComment`. While `COMMENTS_ENABLED` is false the form is a disabled preview with a notice.
 
 ---
 

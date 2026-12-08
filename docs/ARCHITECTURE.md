@@ -29,9 +29,11 @@ This is a **fully client-rendered static site**. There is no server-side renderi
 │                                                               │
 │  App.tsx (root)                                               │
 │   ├─ Navbar               (always mounted, fixed header)      │
-│   ├─ <current page>       (one of 6, chosen by state)         │
+│   ├─ <current page>       (one of 8, chosen by state)         │
 │   │    hero → HeroSection + Explore-Portals bento grid        │
 │   │    about → AboutSection                                   │
+│   │    leadership → LeadershipSection                         │
+│   │    alumni → AlumniSection                                 │
 │   │    case-comp → CaseCompSection                             │
 │   │    events → EventsSection                                  │
 │   │    resources → ResourcesSection                            │

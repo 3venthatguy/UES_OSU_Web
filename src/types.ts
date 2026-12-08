@@ -10,7 +10,13 @@ export interface SiteConfig {
   };
   navigation: {
     headerLogo: string;
-    centerLinks: Array<{ label: string; href: string; id: string }>;
+    /** A link with `children` renders as a dropdown; its own id is never navigated to. */
+    centerLinks: Array<{
+      label: string;
+      href: string;
+      id: string;
+      children?: Array<{ label: string; id: string }>;
+    }>;
     specialLink: {
       label: string;
       href: string;
@@ -84,13 +90,19 @@ export interface Officer {
   committee: string;
 }
 
-/** A former executive board member, listed in the About section's collapsible alumni list. */
-export interface PastOfficer {
+/** A former executive board member, listed on the Alumni page. */
+export interface Alumnus {
   name: string;
-  /** Active year(s), free text — "2023–2024", "'24", whatever reads best. */
-  years: string;
   /** Full URL; empty string hides the link. */
   linkedin: string;
+  /** Every position held, one entry per title — "President", "VP of Finance", … */
+  titles: string[];
+  /**
+   * Every semester active: season code + 2-digit year — "AU25", "SP26", "SU26".
+   * Sorted chronologically (SP < SU < AU within a year). Anything else still
+   * shows as written but sorts last.
+   */
+  terms: string[];
 }
 
 /** The recurring general body meeting — lives in src/data/general.json. */
@@ -111,6 +123,73 @@ export interface CalendarConfig {
   embedUrl: string;
 }
 
+/** A past event on the Events Archive page — lives in src/data/eventsArchive.json. */
+export interface ArchivedEvent {
+  /** Unique key; also a good name for the event's image file. */
+  id: string;
+  title: string;
+  /** Free text — "Oct 2025", "AU25", whatever reads best. Empty string hides it. */
+  date: string;
+  /**
+   * A filename in src/assets/events-archive/ ("networking-night.webp") or a full
+   * https:// URL. Empty, or a name with no matching file, shows a placeholder.
+   */
+  image: string;
+  bio: string;
+  /** Full URL for more information; empty string hides the button. */
+  link: string;
+}
+
+/** A byline on a UES Economic Review article. */
+export interface ReviewAuthor {
+  name: string;
+  /** Free text — "'27", "Senior", "Economics & Data Analytics". Empty string hides it. */
+  details: string;
+}
+
+/**
+ * A published UES Economic Review piece. Today these come from
+ * src/data/economicReview.json; once Supabase is connected they come from the
+ * `review_articles` table — read them only through src/lib/economicReview.ts
+ * so the switch is invisible to components.
+ */
+export interface ReviewArticle {
+  /** Stable unique key. Will be the database row id. */
+  id: string;
+  title: string;
+  /** Empty string hides it. */
+  subtitle: string;
+  authors: ReviewAuthor[];
+  /** ISO calendar date, "2026-11-18". */
+  publishedAt: string;
+  /** One section per article — "Policy", "Research", "Markets", … Drives the filter chips. */
+  category: string;
+  /** Issue label, "Vol. 1 · Fall 2026". Empty string hides it. */
+  issue: string;
+  /** One or two sentences, shown on the card and above the body. */
+  abstract: string;
+  /**
+   * Plain text. Blank lines separate paragraphs; a paragraph starting with
+   * "## " is a section heading and one starting with "> " is a pull quote.
+   * Never rendered as HTML, so it is safe to accept from submitters.
+   */
+  body: string;
+  /** Full paper PDF; empty string hides the download button. */
+  pdfUrl: string;
+  /** The first featured article leads the page. */
+  featured: boolean;
+}
+
+/** A reader comment on a ReviewArticle — the future `review_comments` table. */
+export interface ReviewComment {
+  id: string;
+  articleId: string;
+  authorName: string;
+  body: string;
+  /** ISO timestamp. */
+  createdAt: string;
+}
+
 export interface CaseTrack {
   id: string;
   name: string;
@@ -127,6 +206,21 @@ export interface TimelineStep {
   date: string;
   title: string;
   desc: string;
+}
+
+/** Shape of src/data/fedChallenge.json — the Buckeye Fed Challenge page. */
+export interface FedChallengeInfo {
+  title: string;
+  /** Free text, e.g. "Spring 2027". Empty string hides it. */
+  season: string;
+  tagline: string;
+  about: string;
+  /** External page for more information; an empty `url` hides the button. */
+  link: { label: string; url: string };
+  /** Empty array hides the section. */
+  highlights: Array<{ title: string; desc: string }>;
+  /** Empty array hides the section. */
+  timeline: TimelineStep[];
 }
 
 export interface Sponsor {

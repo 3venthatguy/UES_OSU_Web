@@ -13,7 +13,8 @@ Consumed by: `Navbar.tsx`, `HeroSection.tsx`, `Footer.tsx`.
 - `projectSettings`: org display name, brand hex colors (`mainColor`, `secondaryColor`, `backgroundColor`, `textColor`), typography label, contact email, physical location string.
   - ⚠️ **These color fields are not actually consumed anywhere in the codebase.** Every component hardcodes the same hex values directly in Tailwind arbitrary-value classes (`bg-[#B03A40]`, etc.) rather than reading from this config. Treat `projectSettings`'s color fields as a **documentation reference for the palette**, not a live source of truth — changing `mainColor` here will not recolor the site. See [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
   - `contactEmail` and `location` ARE live-consumed, by `Footer.tsx`.
-- `navigation.centerLinks`: array of `{label, href, id}` — drives both the desktop nav bar and the mobile drawer in `Navbar.tsx`, and the footer's "Quick Links" list. `id` must match one of the six page IDs App.tsx knows about (`hero`, `about`, `case-comp`, `events`, `resources`, `get-involved`) or navigation silently does nothing (no matching page block renders).
+- `navigation.centerLinks`: array of `{label, href, id, children?}` — drives both the desktop nav bar and the mobile drawer in `Navbar.tsx`, and the footer's "Quick Links" list. `id` must match one of the page IDs App.tsx knows about (`hero`, `about`, `leadership`, `alumni`, `case-comp`, `fed-challenge`, `events`, `events-archive`, `economic-review`, `resources`, `get-involved`) or navigation silently does nothing (no matching page block renders).
+  - A link with `children: [{label, id}]` becomes a **dropdown**: on desktop the tab opens a menu (click or hover) and never navigates itself; in the mobile drawer it expands to show the sub-links. The About tab uses this for About UES (`about`), Leadership (`leadership`) and Alumni (`alumni`). The tab is highlighted while any child page is open. `App.tsx` builds the slide order with each dropdown's children in place of the parent, so the menu order is also the left-to-right slide order. Adding a child page also needs an entry in `App.tsx`'s `PAGES` map.
 - `navigation.specialLink`: the "Get Involved" CTA button config (`{label, href, id, style}`). `style` field (`"contained-secondary"`) is present in data but not actually read by any component — purely descriptive/unused.
 - `hero`: `headline_lines` (array — **one entry per rendered line of the H1**, each of which animates in on its own; keep each line short enough to fit the container on one line, since a wrapped line silently turns the two-line headline into three), `subheading`, `object_3d_file` (documentary only — the actual loaded model path is hardcoded in `assets/index.ts`, not read from here), `action` (documentary only, not read), `stats` (array of `{value, label}` — **also currently unused**; `HeroSection.tsx` reads its member count from `general.json`'s `activeMembers` and its prize figure from `caseComp.json`'s `prizePoolTotal` instead; edit those, not `hero.stats`).
 
@@ -23,7 +24,7 @@ Consumed by: `Navbar.tsx`, `HeroSection.tsx`, `Footer.tsx`.
 
 ## `general.json`
 
-Consumed by: `AboutSection.tsx`, `EventsSection.tsx`, `HeroSection.tsx`.
+Consumed by: `AboutSection.tsx` (About UES page), `EventsSection.tsx`, `HeroSection.tsx`.
 
 - `mission_statement`, `vision_statement`: plain strings, rendered directly.
 - `activeMembers`: display string (e.g. `"50+"`), the single source for the member count shown on the home page (mission copy and the stat tile in `HeroSection.tsx`).
@@ -35,7 +36,7 @@ Consumed by: `AboutSection.tsx`, `EventsSection.tsx`, `HeroSection.tsx`.
 
 ## `officers.json`
 
-Consumed by: `AboutSection.tsx`.
+Consumed by: `LeadershipSection.tsx` (`members`) and `AlumniSection.tsx` (`alumni`).
 
 - `members: Officer[]` (`types.ts:44-61`): `{id, name, title, year, majors, minors, bio, email, linkedin, instagram, committee}`. There is no `photo` field — see below.
 - `year` is free text for the undergrad year — `"'26"`, `"Senior"`, whatever reads best. It renders in the card's top-right corner and under the title in the expanded panel.
@@ -43,10 +44,20 @@ Consumed by: `AboutSection.tsx`.
 - **`id` is the headshot slug.** Photos live in `src/assets/profiles/` and are matched by filename: `"id": "devarth-patel"` renders `src/assets/profiles/devarth-patel.webp`. To add an officer, drop `<id>.webp` (`.jpg`/`.png`/`.avif` also work) into that folder and use the filename as the id — no URL to paste and no code to edit. The `import.meta.glob` lives in `src/assets/images.ts` (`PROFILE_PHOTOS`) and `src/lib/profilePhotos.ts` looks ids up in it; an id with no matching file falls back to an initials tile rather than a broken image.
 - Every optional field renders only when non-empty, so incomplete entries degrade cleanly: empty `majors`/`minors` arrays and an empty `year` drop their line entirely, and an empty `email`/`linkedin`/`instagram` hides that button.
 - Several entries still carry `"TODO — …"` placeholders for `title`, `year`, `majors`, and `bio`. **Replace before this is treated as production-accurate.**
-- `committee` values render as a pill on the card and in the expanded panel. The committee filter pills were removed from `AboutSection`, so this set is now free-form.
-- `previous: PastOfficer[]` (`types.ts`): `{name, years, linkedin}` for former executive members, listed in the collapsible "Previous Executive Members" dropdown under the officer grid. `years` is free text (`"2023–2024"`, `"'24"`). An empty `linkedin` hides that row's link. **An empty `previous` array hides the dropdown entirely**, so leave it as `[]` until there's real data. Example entry:
+- `committee` values render as a pill in the expanded panel. There is no committee filter, so this set is free-form.
+- `alumni: Alumnus[]` (`types.ts`): former executive members, shown on the Alumni page as **one card per person** (nobody is listed twice). Each entry is `{name, linkedin, titles, terms}`. `titles` lists every position the person held and `terms` every semester they were active, as two independent lists (which title went with which semester isn't recorded).
+  - `terms` are semester codes: `AU` (autumn), `SP` (spring) or `SU` (summer) plus a 2-digit year — `"AU25"`, `"SP26"`. They sort chronologically (SP < SU < AU within a year). A value in any other format still displays as written but sorts last.
+  - The page's **Semester** and **Position** filter chips are built from every distinct value in these lists, so spell each the same way everywhere (`"AU25"`, not sometimes `"Au 25"`), or it shows up as two chips.
+  - Positions follow the `POSITION_RANK` list at the top of `AlumniSection.tsx` (President first, then the VPs); titles not in that list sort alphabetically after it, and `"Officer"` always sorts last. Add a new title to `POSITION_RANK` if it should sort higher.
+  - Cards are ordered by most recent semester, then highest position, then name.
+  - An empty `linkedin` hides that card's link. An empty `alumni` array shows a "coming soon" note instead of the list. Example entry:
   ```json
-  { "name": "Jane Doe", "years": "2023–2024", "linkedin": "https://www.linkedin.com/in/janedoe/" }
+  {
+    "name": "Jane Doe",
+    "linkedin": "https://www.linkedin.com/in/janedoe/",
+    "titles": ["VP of Finance", "President"],
+    "terms": ["AU25", "SP26", "AU26"]
+  }
   ```
 
 ---
@@ -63,6 +74,36 @@ Events themselves are no longer stored in this repo: they're managed in Google C
 
 ---
 
+## `eventsArchive.json`
+
+Consumed by: `EventsArchiveSection.tsx` (Events → Events Archive in the nav dropdown).
+
+- `events: ArchivedEvent[]` (`types.ts`): `{id, title, date, image, bio, link}`. Rendered as cards in file order, so keep the newest first.
+- `id`: unique key. Also a sensible name for the event's photo.
+- `date`: free text ("Oct 2025", "AU25"). An empty string hides the date pill.
+- `image`: either a filename in `src/assets/events-archive/` (`"networking-night.webp"`) or a full `https://` URL. Drop the file in that folder and reference it by name; `src/assets/images.ts` picks it up automatically (`getArchivePhoto`). An empty value, a name with no matching file, or a URL that fails to load shows a sand placeholder instead of a broken image.
+- `bio`: a short paragraph describing the event.
+- `link`: full URL for more information (Instagram post, recap article, slides). Opens in a new tab. An empty string hides the "Learn more" button.
+
+An empty `events` array shows an "archive is on its way" message.
+
+---
+
+## `economicReview.json`
+
+Consumed by: `EconomicReviewSection.tsx` through `src/lib/economicReview.ts` — never import the JSON directly, since it will be replaced by Supabase. See [ECONOMIC_REVIEW.md](./ECONOMIC_REVIEW.md).
+
+- `articles: ReviewArticle[]` (`types.ts`): `{id, title, subtitle, authors, publishedAt, category, issue, abstract, body, pdfUrl, featured}`. Sorted newest first by `publishedAt` (ISO date, `"2026-11-18"`), whatever the file order.
+- `authors`: `[{name, details}]` — `details` is free text ("Economics, '27"); empty hides it.
+- `category`: one section per article; the filter chips are built from these.
+- `body`: plain text — blank lines split paragraphs, `## ` starts a heading, `> ` a pull quote.
+- `featured`: the first featured article leads the page (falls back to the newest).
+- Empty `subtitle`, `issue` or `pdfUrl` hide those elements.
+
+The three shipped entries are samples — replace them before launch.
+
+---
+
 ## `caseComp.json`
 
 Consumed by: `CaseCompSection.tsx`, `RegistrationModal.tsx`, `HeroSection.tsx`, `App.tsx`.
@@ -74,6 +115,18 @@ Consumed by: `CaseCompSection.tsx`, `RegistrationModal.tsx`, `HeroSection.tsx`, 
 - `prizes: PrizeItem[]` (`types.ts:86-90`): `{place, amount, perks}`. The **first array element** is always styled as the highlighted/gradient "1st place" card regardless of what `place` actually says (`CaseCompSection.tsx:120`, `idx === 0` check) — reordering this array changes which card gets the premium treatment, independent of the `place` text.
 - `timeline: TimelineStep[]` (`types.ts:92-96`): `{date, title, desc}`, rendered as a 5-up grid (designed for 5 items: `lg:grid-cols-5`).
 - `sponsors: Sponsor[]` (`types.ts:98-101`): `{name, logo}`. `logo` is a string key resolved against `CaseCompSection.tsx`'s local `sponsorIcons` map (`Building`, `BarChart3`, `Landmark`, `Globe`) — adding a sponsor with a new `logo` value requires adding a matching icon to that map, and note the existing `"BarChart3"` entry actually renders a `Trophy` icon (likely unintentional — see [COMPONENTS.md](./COMPONENTS.md)).
+
+---
+
+## `fedChallenge.json` → `FedChallengeInfo`
+
+Consumed by: `FedChallengeSection.tsx` (Case Comp → Buckeye Fed Challenge in the nav dropdown).
+
+- `title`, `tagline`, `about`: page heading, subtitle, and the "About the Challenge" paragraph.
+- `season`: free text ("Spring 2027"). Shown as a pill and on the timeline; an empty string hides it.
+- `link: {label, url}`: the button beside the About paragraph, opening in a new tab (sign-up form, info page). An empty `url` hides the button; an empty `label` falls back to "Learn more".
+- `highlights: Array<{title, desc}>`: numbered cards under "What to Expect", 3-up on desktop. An empty array hides the section.
+- `timeline: TimelineStep[]`: `{date, title, desc}`, 4-up on desktop (designed for 4 items). An empty array hides the section.
 
 ---
 

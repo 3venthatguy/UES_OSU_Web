@@ -19,17 +19,35 @@
       {
         "label": "About",
         "href": "#about",
-        "id": "about"
+        "id": "about",
+        "children": [
+          { "label": "About UES", "id": "about" },
+          { "label": "Leadership", "id": "leadership" },
+          { "label": "Alumni", "id": "alumni" }
+        ]
       },
       {
         "label": "Case Comp",
         "href": "#case-comp",
-        "id": "case-comp"
+        "id": "case-comp",
+        "children": [
+          { "label": "UES Case Competition", "id": "case-comp" },
+          { "label": "Buckeye Fed Challenge", "id": "fed-challenge" }
+        ]
       },
       {
         "label": "Events",
         "href": "#events",
-        "id": "events"
+        "id": "events",
+        "children": [
+          { "label": "Upcoming Events", "id": "events" },
+          { "label": "Events Archive", "id": "events-archive" }
+        ]
+      },
+      {
+        "label": "Econ Review",
+        "href": "#economic-review",
+        "id": "economic-review"
       },
       {
         "label": "Resources",

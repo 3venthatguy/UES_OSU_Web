@@ -49,7 +49,9 @@ UES_OSU_Web/
     │   ├── PhotoCarousel.tsx      # Auto-playing photo carousel (arrows, dots, swipe); used for ABOUT_PHOTOS on the About page
     │   ├── EarthModel.tsx         # Standalone Three.js scene: loads the cartoon Earth .glb, plays its baked clips, auto-spin on a sprung tilted axis + drag-to-rotate, hover a pin to lift it and click to dolly the camera out and open RegionCard
     │   ├── RegionCard.tsx         # One region's economic data in a single fixed-size card that opens under the dollied-out globe; opened by EarthModel
-    │   ├── AboutSection.tsx       # Mission/vision, 4 "pillars," history timeline, officer directory + filter + bio modal
+    │   ├── AboutSection.tsx       # About UES: mission/vision, 4 "pillars," history timeline, links to Leadership/Alumni
+    │   ├── LeadershipSection.tsx  # Current officer grid + bio modal (About → Leadership)
+    │   ├── AlumniSection.tsx      # Former officers, grouped by year or by position (About → Alumni)
     │   ├── CaseCompSection.tsx    # Case competition page: live countdown timer, prize grid, tracks, timeline, sponsors; opens RegistrationModal
     │   ├── RegistrationModal.tsx  # Case comp team registration form (client-only, generates a fake confirmation ref ID)
     │   ├── EventsSection.tsx      # Events page: weekly general meeting strip + embedded public Google Calendar (URL from calendar.json)
@@ -60,7 +62,7 @@ UES_OSU_Web/
     └── data/                      # All site content as static JSON, imported directly by the components that use them
         ├── siteConfig.json        # Org name/colors/typography metadata, nav link config, hero copy + stats
         ├── general.json           # Mission/vision, weekly general meeting, 4 pillars, history timeline — consumed by AboutSection, EventsSection, HeroSection
-        ├── officers.json          # Officer directory (6 entries) — consumed by AboutSection
+        ├── officers.json          # Current officers (`members`) and former officers (`alumni`) — consumed by LeadershipSection, AlumniSection
         ├── calendar.json          # Google Calendar embed URL (blank until set) — read through src/lib/calendar.ts
         ├── caseComp.json          # Case competition theme, tracks, prizes, timeline, sponsors — consumed by CaseCompSection + RegistrationModal
         ├── resources.json         # Downloadable guide metadata + simulator default values — consumed by ResourcesSection

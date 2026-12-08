@@ -1,0 +1,46 @@
+{
+  "articles": [
+    {
+      "id": "letter-from-the-editors",
+      "title": "Introducing the UES Economic Review",
+      "subtitle": "Why undergraduates should be writing economics, not just reading it",
+      "authors": [{ "name": "UES Editorial Board", "details": "" }],
+      "publishedAt": "2026-12-01",
+      "category": "Editorial",
+      "issue": "Vol. 1 · Fall 2026",
+      "abstract": "Sample article — replace before launch. A short welcome from the editors on what the Review publishes, who can submit, and how the editorial process works.",
+      "body": "Sample article — replace before launch.\n\nThe UES Economic Review is a student-run journal for undergraduate economic writing: original research, policy analysis, market commentary, and book reviews.\n\n## What we publish\n\nWe are looking for work that makes a clear economic argument and supports it with evidence. Course papers are welcome once they have been revised for a general audience.\n\n> Good economics writing is a claim, a mechanism, and the evidence that the mechanism is real.\n\n## How to submit\n\nSend a draft to the editorial board. Every submission is read by two student editors, and accepted pieces go through at least one round of revisions before publication.",
+      "pdfUrl": "",
+      "featured": true
+    },
+    {
+      "id": "sample-policy-brief",
+      "title": "Sample Policy Brief Title",
+      "subtitle": "",
+      "authors": [
+        { "name": "Student Author", "details": "Economics, '27" },
+        { "name": "Second Author", "details": "Public Policy, '26" }
+      ],
+      "publishedAt": "2026-11-18",
+      "category": "Policy",
+      "issue": "Vol. 1 · Fall 2026",
+      "abstract": "Sample article — replace before launch. Shows how a two-author policy brief appears on its card and in the reader.",
+      "body": "Sample article — replace before launch.\n\n## Background\n\nReplace this text with the article body. Separate paragraphs with a blank line.\n\n## Analysis\n\nStart a paragraph with two hashes and a space to make it a section heading, or with a greater-than sign and a space to make it a pull quote.",
+      "pdfUrl": "",
+      "featured": false
+    },
+    {
+      "id": "sample-research-note",
+      "title": "Sample Research Note Title",
+      "subtitle": "",
+      "authors": [{ "name": "Student Author", "details": "Economics, '28" }],
+      "publishedAt": "2026-11-04",
+      "category": "Research",
+      "issue": "Vol. 1 · Fall 2026",
+      "abstract": "Sample article — replace before launch. Shows a single-author research note with a downloadable PDF.",
+      "body": "Sample article — replace before launch.\n\nReplace this text with the article body.",
+      "pdfUrl": "",
+      "featured": false
+    }
+  ]
+}

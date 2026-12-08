@@ -1,0 +1,20 @@
+{
+  "events": [
+    {
+      "id": "ai-realtalk-panel",
+      "title": "AI RealTalk Panel on Ethics and Economics",
+      "date": "AU26",
+      "image": "https://www.linkedin.com/company/undergraduate-economics-society-at-the-ohio-state-university/posts/",
+      "bio": "Sample entry — replace with a real event. Economists from the Federal Reserve System talked monetary policy, research careers, and what the job actually looks like day to day.",
+      "link": "https://www.linkedin.com/company/undergraduate-economics-society-at-the-ohio-state-university/posts/"
+    },
+    {
+      "id": "2026-case-comp",
+      "title": "2026 UES Case Competition",
+      "date": "SP26",
+      "image": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80&w=600",
+      "bio": "Sample entry — replace with a real event. Teams formed up, met their mentors, and got their first look at this year's prompt.",
+      "link": "https://www.linkedin.com/company/undergraduate-economics-society-at-the-ohio-state-university/posts/"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Buckeye Fed Challenge",
+  "season": "Spring 2027",
+  "tagline": "Placeholder: one-sentence pitch for the Buckeye Fed Challenge.",
+  "about": "Placeholder: describe the Buckeye Fed Challenge here. Who it's for, what teams prepare (for example, an analysis of current economic conditions and a monetary policy recommendation), how judging works, and why members should take part.",
+  "link": {
+    "label": "Learn more",
+    "url": ""
+  },
+  "highlights": [
+    {
+      "title": "Placeholder: highlight one",
+      "desc": "Placeholder: a short line on what participants do or gain."
+    },
+    {
+      "title": "Placeholder: highlight two",
+      "desc": "Placeholder: a short line on what participants do or gain."
+    },
+    {
+      "title": "Placeholder: highlight three",
+      "desc": "Placeholder: a short line on what participants do or gain."
+    }
+  ],
+  "timeline": [
+    { "date": "TBD", "title": "Placeholder: team sign-ups open", "desc": "Placeholder: what happens at this step." },
+    { "date": "TBD", "title": "Placeholder: preparation", "desc": "Placeholder: what happens at this step." },
+    { "date": "TBD", "title": "Placeholder: presentations", "desc": "Placeholder: what happens at this step." },
+    { "date": "TBD", "title": "Placeholder: results", "desc": "Placeholder: what happens at this step." }
+  ]
+}
